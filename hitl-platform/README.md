@@ -35,7 +35,8 @@ This directory contains the production-grade implementation projects for the bro
 | `mcp-app-host/` | Tier 2 (Port 8080) | Implements MCP Streamable HTTP (`/mcp`), A2A discovery (`/.well-known/agent-card.json`), card action proxy (`/api/card-action`), and LLM engine (Gemini/OpenAI/.env key). |
 | `host-mfe/` | Tier 1 (Port 3000) | Enterprise AI Host chat micro-frontend with side-by-side comparative scorecard, official Microsoft Adaptive Cards JS rendering, and Protocol Inspector. |
 | `docker-compose.yml` | Container Stack | Launches PostgreSQL, Platform API, MCP App Host, and Host MFE in isolated containers. |
-| `BROWNBAG-DEMO-RUNBOOK.md`| Presentation Guide | Minute-by-minute live presentation guide with speaker notes and demo click paths. |
+| `BROWNBAG-DEMO-RUNBOOK.md`| Demo Runbook | Minute-by-minute presentation click paths and execution notes. |
+| `BROWNBAG-PRESENTATION-SCRIPT.md`| Verbatim Presenter Script | Word-for-word presentation script with UI actions, timing marks, and architectural interjections. |
 
 ---
 
