@@ -148,7 +148,7 @@
           <div class="standby-card" id="standby-card">
             <div class="standby-icon">🛡️</div>
             <h4>Adaptive Card Ready to Mount</h4>
-            <p>Click below to trigger the governed Model Context Protocol (MCP) provisioning flow.</p>
+            <p>Click below or type in the chat to launch the governed Model Context Protocol (MCP) provisioning flow.</p>
             <div class="standby-actions">
               <button class="btn btn-primary" id="btn-quick-provision">
                 ⚡ Launch Governed Provisioning (FY26)
@@ -160,15 +160,39 @@
           </div>
         </div>
 
-        <!-- Quick actions and context chips for HITL -->
-        <div class="hitl-controls-tray">
-          <div class="chips-title">Agentic Workflow Triggers:</div>
-          <div class="chips-row">
-            <button class="chip chip-hitl" id="chip-golden-path">⚡ Provision Project for FY26</button>
-            <button class="chip chip-hitl" id="chip-fail-test">💥 Test Period Overlap (2024)</button>
-            <button class="chip chip-hitl" id="chip-policy-faq">📋 Governance Policy (SOX-404)</button>
-            <button class="chip chip-hitl" id="chip-templates-faq">📁 View Available Templates</button>
+        <!-- Integrated Conversational Discovery & Inquiry Area (Hybrid HITL) -->
+        <div class="hitl-chat-area">
+          <div class="hitl-chat-header">
+            <div class="chat-header-title">
+              <span class="icon">🤖</span>
+              <span>Copilot Conversational Discovery & Inquiries (Gemini 3.5 Flash)</span>
+            </div>
+            <span class="badge badge-purple">Discovery & Q&A</span>
           </div>
+
+          <div class="chat-thread" id="hitl-chat-thread">
+            <div class="chat-bubble bubble-agent">
+              <div class="bubble-meta">Governed Provisioning Copilot · Live</div>
+              <p>Welcome! I am your **Governed Provisioning Copilot**. The Adaptive Card above manages your deterministic state machine, but you can chat with me here anytime to explore templates, query policies (like <code>VAL-PRV-204</code>), or inspect entity inventories.</p>
+            </div>
+          </div>
+
+          <!-- Hybrid inquiry chips -->
+          <div class="chips-tray">
+            <span class="chips-title">Suggested Context Inquiries:</span>
+            <div class="chips-row">
+              <button class="chip chip-hitl" id="chip-inquire-templates">📋 List 18 entities in FY25 template</button>
+              <button class="chip chip-hitl" id="chip-inquire-policy">❓ Why is fiscal year 2024 restricted?</button>
+              <button class="chip chip-hitl" id="chip-inquire-bud">⚖️ What is rule BUD-04 (Budget buffer)?</button>
+              <button class="chip chip-hitl" id="chip-inquire-provision">⚡ Provision Project for FY26</button>
+            </div>
+          </div>
+
+          <!-- Interactive Chat Form for HITL Side -->
+          <form class="chat-form" id="hitl-chat-form">
+            <input type="text" id="hitl-chat-input" placeholder="Ask questions about templates, SOX-404 rules, or type intent..." autocomplete="off">
+            <button type="submit" class="btn btn-primary">Ask Copilot</button>
+          </form>
         </div>
       </section>
     </main>

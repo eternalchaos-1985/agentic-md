@@ -190,17 +190,33 @@ Rules:
 }
 
 /**
- * HITL Agentic Engine (Adaptive Cards + MCP)
- * Detects intent and delegates execution to structured Adaptive Cards
+ * HITL Agentic Engine (Adaptive Cards + Conversational Inquiries via Gemini)
+ * Answers domain questions, provides template details, explains policies,
+ * and delegates execution to structured Adaptive Cards.
  */
-export async function processHitlConversation(userMessage = '') {
+export async function processHitlConversation(history = [], userMessage = '') {
   const lower = userMessage.toLowerCase();
-
   const triggersProvisioning = lower.includes('provision') || lower.includes('start') || lower.includes('fy26') || lower.includes('create') || lower.includes('scope');
+
+  const systemPrompt = `You are the Enterprise Provisioning Copilot operating in GOVERNED HYBRID HITL MODE.
+You assist enterprise architects and finance leads during project provisioning.
+Enterprise Domain Knowledge:
+- Architecture: 3-tier architecture with Host-Rendered Adaptive Cards (v1.5), Model Context Protocol (MCP Streamable HTTP), and PostgreSQL.
+- Available Templates:
+  1. FY25 Strategic Expansion Template (PRJ-2025-BASE): 18 legal entities (GL ledgers, tax entities, payroll units), Standard GAAP v4, 12% budget buffer.
+  2. Standard Corporate Governance Model (PRJ-2025-CORP): 24 legal entities, IFRS Standard 2025, 8% buffer.
+  3. Fast-Track Regional Pilot Template (PRJ-2026-PILOT): 6 legal entities, Lightweight Ledger v1, equity consolidation.
+- Governance Rules:
+  - VAL-PRV-204: Historical Period Conflict. New workspace allocations must target active fiscal year >= 2026. Years 2024/2025 are closed per SOX-404.
+  - BUD-04: Mandatory 12% budget buffer enforced across balance sheets.
+- Guiding Principle: "Chat for discovery & inquiries; structured Adaptive Cards for deterministic execution & sign-off."
+Respond concisely and authoritatively. If the user asks about entities, rules, or policies, explain them clearly.`;
+
+  const realLlmResponse = await callLlmApi(systemPrompt, userMessage, history);
 
   if (triggersProvisioning) {
     return {
-      text: `I have initialized your provisioning workflow. Rather than asking you to type cryptic organization IDs and fiscal parameters in chat, I have mounted a **governed Scope Selection Adaptive Card** on your right-hand control panel.\n\nPlease select your organizational unit and source template to continue.`,
+      text: realLlmResponse || `I have initialized your provisioning workflow. Rather than asking you to type cryptic organization IDs and fiscal parameters in chat, I have mounted the **governed Scope Selection Adaptive Card** above.\n\nPlease select your organizational unit and source template to continue.`,
       action: 'MOUNT_CARD',
       cardTool: 'get_scope_card',
       mode: 'hitl-adaptive-card',
@@ -208,25 +224,34 @@ export async function processHitlConversation(userMessage = '') {
     };
   }
 
-  if (lower.includes('policy') || lower.includes('faq') || lower.includes('governance')) {
+  if (realLlmResponse) {
     return {
-      text: `**Enterprise Provisioning Policy Summary (SOX-404 / Rule VAL-PRV-204):**\n\n- All new workspace allocations must reference an active forward-looking fiscal year (>= 2026).\n- Provisioning actions require an explicit \`Action.Execute\` digital signature for compliance audit trails.\n- Ready to begin? Click the **⚡ Provision Project for FY26** chip below!`,
+      text: realLlmResponse,
       mode: 'hitl-adaptive-card',
       provider: getLlmConfig().provider
     };
   }
 
-  if (lower.includes('template') || lower.includes('show')) {
+  // Graceful offline fallback
+  if (lower.includes('policy') || lower.includes('faq') || lower.includes('governance') || lower.includes('204')) {
     return {
-      text: `We maintain 3 enterprise baseline templates:\n1. **FY25 Strategic Expansion Template** (18 Entities · Standard GAAP v4)\n2. **Standard Corporate Governance Model** (24 Entities · IFRS 2025)\n3. **Fast-Track Regional Pilot Template** (6 Entities · Lightweight)\n\nTap **⚡ Provision Project for FY26** to open the interactive selection card!`,
+      text: `**Enterprise Provisioning Policy Summary (SOX-404 / Rule VAL-PRV-204):**\n\n- All new workspace allocations must reference an active forward-looking fiscal year (>= 2026).\n- Provisioning actions require an explicit \`Action.Execute\` digital signature for compliance audit trails.\n- Ready to begin? Click **⚡ Launch Governed Provisioning (FY26)** above!`,
       mode: 'hitl-adaptive-card',
-      provider: getLlmConfig().provider
+      provider: 'offline-simulator'
+    };
+  }
+
+  if (lower.includes('template') || lower.includes('show') || lower.includes('entity') || lower.includes('entities')) {
+    return {
+      text: `We maintain 3 enterprise baseline templates in PostgreSQL:\n1. **FY25 Strategic Expansion Template** (18 Legal Entities · Standard GAAP v4 · 12% Buffer)\n2. **Standard Corporate Governance Model** (24 Legal Entities · IFRS 2025 · 8% Buffer)\n3. **Fast-Track Regional Pilot Template** (6 Legal Entities · Lightweight Ledger)\n\nThe 18 entities in FY25 include 8 Regional Operating Units, 4 Tax Holding Subs, 4 Shared Services Hubs, and 2 Consolidation Elimination Ledgers.`,
+      mode: 'hitl-adaptive-card',
+      provider: 'offline-simulator'
     };
   }
 
   return {
-    text: `I am your **Enterprise Provisioning Assistant**. I pair conversational discovery with deterministic Human-in-the-Loop Adaptive Cards.\n\nTry clicking **⚡ Provision Project for FY26** or asking about governance policies.`,
+    text: `I am your **Enterprise Provisioning Copilot**. You can ask me questions about available templates, governance rules (like \`VAL-PRV-204\`), or use the **Adaptive Card above** to configure and authorize your workspace deterministically.`,
     mode: 'hitl-adaptive-card',
-    provider: getLlmConfig().provider
+    provider: 'offline-simulator'
   };
 }

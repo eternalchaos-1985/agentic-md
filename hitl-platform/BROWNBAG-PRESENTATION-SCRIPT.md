@@ -109,14 +109,26 @@
 
 ### 🖥️ UI Action
 * Shift attention to the **Right Column** (`Governed HITL Control Surface`).
-* Click the primary button: **`⚡ Launch Governed Provisioning (FY26)`** (or the prompt chip below it).
+* Point out the dual hybrid layout:
+  - **Upper Section:** The mounted Adaptive Card execution surface.
+  - **Lower Section:** The interactive Copilot Chat thread powered by live **Gemini 3.5 Flash**.
+* Click the inquiry chip: **`📋 List 18 entities in FY25 template`** (or type a question like *"Why is 2024 restricted?"*).
 
 ### 🗣️ Speaker Script
-> *"Now, let's look at the Human-in-the-Loop pattern using the Model Context Protocol and Adaptive Cards.*
+> *"Now, look at the right-hand panel: This is our **Hybrid Governed HITL Surface**.*
 >
-> *The moment the user expresses intent to provision, our LLM doesn't interrogate the user with text. Instead, it calls an **MCP tool** called `get_scope_card`.*
+> *A common misconception is that Human-in-the-Loop means abandoning natural language chat. It doesn't! We firmly believe: **Chat is for discovery and inquiry; structured Adaptive Cards are for deterministic execution and sign-off**.*
 >
-> *Instantly, our Host Micro-Frontend renders a **governed, interactive Microsoft Adaptive Card** directly inside the experience."*
+> *Watch this: while planning, I can still chat freely with the agent. I click 'List 18 entities in FY25 template'—and Gemini 3.5 Flash immediately breaks down the 8 operating entities, 4 tax subsidiaries, 4 shared services units, and 2 consolidation ledgers directly from our PostgreSQL database.*
+>
+> *Now, when it's time to actually configure and execute the provisioning, we don't ask the user to type 18 fields. We launch the structured card!"*
+
+### 🖥️ UI Action
+* Click the button: **`⚡ Launch Governed Provisioning (FY26)`** (or prompt chip `⚡ Provision Project for FY26`).
+* Point out that:
+  1. The **Scope Selection Adaptive Card** mounts cleanly in the top container.
+  2. A system synchronization event is immediately posted in the chat:  
+     `📋 [Copilot Action] Scope Selection Adaptive Card mounted above.`
 
 ### 💡 Tech Interjection #2: Why Host-Rendered Adaptive Cards (v1.5)?
 > *"Why did we choose Adaptive Cards over embedding custom React IFrames?  
@@ -139,7 +151,7 @@
 ### 🗣️ Speaker Script
 > *"Look at the user experience difference. No typing cryptic IDs. Validated dropdowns populated directly from our PostgreSQL database. Keystrokes required: **Zero**.*
 >
-> *When I click 'Next', the card emits a strongly typed `Action.Execute` event to our MCP adapter, which asks the Domain Platform API to construct the plan."*
+> *When I click 'Next', the card emits a strongly typed `Action.Execute` event to our MCP adapter, which asks the Domain Platform API to construct the plan. And notice below: the chat thread logs the state transition in real-time."*
 
 ---
 

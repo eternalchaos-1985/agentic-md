@@ -210,8 +210,8 @@ app.post('/api/chat/prompt-mode', async (req, res) => {
 
 // HITL Adaptive Card Chat Route
 app.post('/api/chat/hitl-mode', async (req, res) => {
-  const { message = '' } = req.body;
-  const reply = await processHitlConversation(message);
+  const { message = '', history = [] } = req.body;
+  const reply = await processHitlConversation(history, message);
 
   if (reply.action === 'MOUNT_CARD') {
     try {

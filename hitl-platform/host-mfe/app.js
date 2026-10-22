@@ -65,10 +65,15 @@
   // Trigger buttons
   const btnQuickProvision = document.getElementById('btn-quick-provision');
   const btnTestFail = document.getElementById('btn-test-validation-failure');
-  const chipGolden = document.getElementById('chip-golden-path');
-  const chipFail = document.getElementById('chip-fail-test');
-  const chipPolicy = document.getElementById('chip-policy-faq');
-  const chipTemplates = document.getElementById('chip-templates-faq');
+
+  // HITL Chat Elements (Hybrid Conversational Flow)
+  const hitlChatThread = document.getElementById('hitl-chat-thread');
+  const hitlChatForm = document.getElementById('hitl-chat-form');
+  const hitlChatInput = document.getElementById('hitl-chat-input');
+  const chipInqTemplates = document.getElementById('chip-inquire-templates');
+  const chipInqPolicy = document.getElementById('chip-inquire-policy');
+  const chipInqBud = document.getElementById('chip-inquire-bud');
+  const chipInqProvision = document.getElementById('chip-inquire-provision');
 
   // Initialize
   async function init() {
@@ -151,10 +156,21 @@
     // HITL Trigger Buttons
     btnQuickProvision.addEventListener('click', () => startHitlFlow(false));
     btnTestFail.addEventListener('click', () => startHitlFlow(true));
-    chipGolden.addEventListener('click', () => startHitlFlow(false));
-    chipFail.addEventListener('click', () => startHitlFlow(true));
-    chipPolicy.addEventListener('click', () => handleHitlChipChat('Explain governance policy for fiscal rollovers (SOX-404)'));
-    chipTemplates.addEventListener('click', () => handleHitlChipChat('Show available enterprise source templates'));
+
+    // HITL Chat Form Submit (Hybrid Conversational Flow)
+    hitlChatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = hitlChatInput.value.trim();
+      if (!val) return;
+      handleHitlUserMessage(val);
+      hitlChatInput.value = '';
+    });
+
+    // HITL Suggested Context Inquiry Chips
+    chipInqTemplates.addEventListener('click', () => handleHitlUserMessage('Can you list and describe the 18 entities in the FY25 template?'));
+    chipInqPolicy.addEventListener('click', () => handleHitlUserMessage('Why is fiscal year 2024 restricted under VAL-PRV-204 and SOX-404?'));
+    chipInqBud.addEventListener('click', () => handleHitlUserMessage('What is rule BUD-04 regarding the 12% budget buffer?'));
+    chipInqProvision.addEventListener('click', () => startHitlFlow(false));
   }
 
   function setMode(mode) {
@@ -164,6 +180,59 @@
     btnModePrompt.classList.toggle('active', mode === 'prompt-only');
 
     mainContent.className = 'main-content mode-' + mode;
+  }
+
+  // =========================================================================
+  // Hybrid HITL Chat Engine (Gemini 3.5 Flash)
+  // =========================================================================
+  async function handleHitlUserMessage(text) {
+    appendHitlBubble('user', text);
+
+    if (!state.hitlHistory) state.hitlHistory = [];
+    state.hitlHistory.push({ role: 'user', text });
+
+    try {
+      const resp = await fetch(`${MCP_BASE_URL}/api/chat/hitl-mode`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: text,
+          history: state.hitlHistory
+        })
+      });
+      const data = await resp.json();
+
+      state.hitlHistory.push({ role: 'model', text: data.text });
+      appendHitlBubble('agent', data.text);
+
+      if (data.card) {
+        renderAdaptiveCard(data.card);
+        lblPhase.textContent = 'Scope Selection Mounted';
+        appendHitlSystemEvent('📋 [Copilot Action] Scope Selection Adaptive Card mounted above.');
+      }
+    } catch {
+      appendHitlBubble('agent', 'Error communicating with Governed Copilot service.');
+    }
+  }
+
+  function appendHitlBubble(sender, text) {
+    const bubble = document.createElement('div');
+    bubble.className = `chat-bubble bubble-${sender}`;
+    const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    bubble.innerHTML = `
+      <div class="bubble-meta">${sender === 'user' ? 'Enterprise User' : 'Governed Copilot'} · ${time}</div>
+      <p>${formatMarkdown(text)}</p>
+    `;
+    hitlChatThread.appendChild(bubble);
+    hitlChatThread.scrollTop = hitlChatThread.scrollHeight;
+  }
+
+  function appendHitlSystemEvent(text) {
+    const bubble = document.createElement('div');
+    bubble.className = 'chat-bubble bubble-system-event';
+    bubble.innerHTML = `<span>${text}</span>`;
+    hitlChatThread.appendChild(bubble);
+    hitlChatThread.scrollTop = hitlChatThread.scrollHeight;
   }
 
   // =========================================================================
@@ -333,14 +402,17 @@
         if (result.nextCard === 'planReview') {
           renderAdaptiveCard(result.payload.card);
           lblPhase.textContent = 'Plan Review & Soft-Validation';
+          appendHitlSystemEvent(`🏢 [HITL Action] Scope selected: ${data.organizationId || 'US-EAST-01'}. Target: ${data.targetName || 'PRJ-FY26-EXPANSION'}. Plan Review card mounted.`);
         } else if (result.nextCard === 'validationFailure') {
           renderAdaptiveCard(result.error.card);
           lblPhase.textContent = 'Validation Failure (Inline Error)';
+          appendHitlSystemEvent(`⚠️ [Validation Event] Rule VAL-PRV-204 triggered for year '${data.fiscalYear || '2024'}'. Inline error card presented.`);
         } else if (result.nextCard === 'jobProgress') {
           state.correlation.requestId = result.payload.requestId;
           updateCorrelationDisplay();
           renderAdaptiveCard(result.payload.card);
           lblPhase.textContent = 'Asynchronous Provisioning Active';
+          appendHitlSystemEvent(`🛡️ [HITL Action] Execution authorized! SystemJob published to queue with Request ID: ${result.payload.requestId}. Starting status polling...`);
           startProgressPolling(result.payload.requestId);
         }
       } catch (err) {
@@ -377,6 +449,7 @@
         if (payload.terminal || payload.status === 'FINISHED') {
           clearInterval(state.pollTimer);
           lblPhase.textContent = 'Completed & Audited';
+          appendHitlSystemEvent(`🎉 [Provisioning Finished] All 18 legal entities active in PostgreSQL. Compliance audit package ready for export.`);
           loadAuditLogs();
         }
       } catch (err) {
@@ -446,6 +519,14 @@
         <p>Hello. I am the traditional prompt-based provisioning bot. Tell me what workspace you would like to create.</p>
       </div>
     `;
+
+    hitlChatThread.innerHTML = `
+      <div class="chat-bubble bubble-agent">
+        <div class="bubble-meta">Governed Provisioning Copilot · Live</div>
+        <p>Welcome! I am your **Governed Provisioning Copilot**. The Adaptive Card above manages your deterministic state machine, but you can chat with me here anytime to explore templates, query policies (like <code>VAL-PRV-204</code>), or inspect entity inventories.</p>
+      </div>
+    `;
+    state.hitlHistory = [];
   }
 
   function formatMarkdown(text) {
