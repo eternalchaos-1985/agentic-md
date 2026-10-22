@@ -32,7 +32,7 @@ The **HITL Adaptive Cards Accelerator** bridges conversational discovery and det
 | **Technologies** | Adaptive Cards (v1.5), Model Context Protocol (MCP), Azure OpenAI, JSON-RPC (A2A), TypeScript, REST APIs, OAuth 2.0 |
 | **Audience** | AI Engineers, Enterprise Solution Architects, App Innovation Delivery Teams, Product Leads |
 | **Readiness Level** | PILOT |
-| **Supporting Links** | Repository: `agentic-md` · Demo: `brownbags/01-adaptive-cards-hitl/index.html` |
+| **Supporting Links** | Repository: [`3cloud-sandbox/agentic-md`](https://github.com/3cloud-sandbox/agentic-md) · Demo: `brownbags/01-adaptive-cards-hitl/index.html` |
 
 ---
 

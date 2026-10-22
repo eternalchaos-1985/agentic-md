@@ -32,7 +32,7 @@ The **Workflow-to-Agent (W2A) Delivery Framework** is a field-tested methodology
 | **Technologies** | Agentic AI, Azure OpenAI, Model Context Protocol (MCP), TypeSpec, OpenTelemetry, Obsidian Canvas, REST APIs |
 | **Audience** | Delivery Leads, Solution Architects, AI Engineers, Engagement Managers, Product Owners |
 | **Readiness Level** | READY |
-| **Supporting Links** | Repository: `agentic-md` · Studio: `brownbags/04-agentic-delivery-blueprint/index.html` |
+| **Supporting Links** | Repository: [`3cloud-sandbox/agentic-md`](https://github.com/3cloud-sandbox/agentic-md) · Studio: `brownbags/04-agentic-delivery-blueprint/index.html` |
 
 ---
 
