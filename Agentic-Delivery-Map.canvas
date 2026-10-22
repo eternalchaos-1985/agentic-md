@@ -1,0 +1,48 @@
+{
+	"nodes": [
+		{"id":"title","type":"text","x":-600,"y":-1000,"width":1200,"height":160,"text":"# Agentic delivery map\nClient workflow → production agent on AgentBase.\nParent pattern on top · documents in the middle · project provisioning runtime at the bottom."},
+
+		{"id":"howto","type":"text","x":-1540,"y":-780,"width":600,"height":440,"text":"## How to read\n1. [[AgentBase Client Workflow-to-Agent]] — pattern, stages, gates\n2. [[System-Landscape]] — tier ownership, glossary\n3. [[Provisioning-MCP-App-Communication-Architecture]] — runtime protocols\n4. [[Provisioning-Agent-Execution-Architecture]] — execution ADR\n5. [[Adaptive-Card-HITL-POC]] — HITL control model\n\n**Colours**\n🟪 pattern · 🟦 landscape · 🟩 reference implementation · 🟧 runtime · 🟥 open gaps"},
+		{"id":"parent","type":"file","file":"AgentBase Client Workflow-to-Agent.md","x":-500,"y":-780,"width":1000,"height":640,"color":"6"},
+		{"id":"gaps","type":"text","x":940,"y":-780,"width":600,"height":440,"color":"1","text":"## Open gaps vs definition of done\n- Core API ignores `Idempotency-Key`; replay protection exists only at Domain Platform API\n- End-to-end test deferred; sign-off is manual\n- Card accessibility and i18n not certified\n- Agent runtime deployment pipeline pending automated promotion\n- No phase telemetry, evaluation dataset, or outcome baseline documented\n\nSource: [[AgentBase Client Workflow-to-Agent#gaps-against-the-definition-of-done|parent › gaps]]"},
+
+		{"id":"grp-landscape","type":"group","label":"System landscape","x":-1540,"y":40,"width":760,"height":720,"color":"5"},
+		{"id":"landscape","type":"file","file":"System-Landscape.md","x":-1500,"y":100,"width":680,"height":620,"color":"5"},
+
+		{"id":"grp-provisioning","type":"group","label":"Project provisioning reference implementation","x":-700,"y":40,"width":2240,"height":720,"color":"4"},
+		{"id":"comm","type":"file","file":"Provisioning-MCP-App-Communication-Architecture.md","x":-660,"y":100,"width":680,"height":620},
+		{"id":"exec","type":"file","file":"Provisioning-Agent-Execution-Architecture.md","x":80,"y":100,"width":680,"height":620},
+		{"id":"hitl","type":"file","file":"Adaptive-Card-HITL-POC.md","x":820,"y":100,"width":680,"height":620},
+
+		{"id":"grp-runtime","type":"group","label":"Provisioning runtime (pattern component → implementation)","x":-1540,"y":960,"width":3080,"height":640,"color":"2"},
+		{"id":"rt-host","type":"text","x":-1500,"y":1040,"width":380,"height":180,"text":"### Enterprise AI Host\n*AgentBase host*\nConversation, A2A discovery, mounts iframe\n[[Provisioning-MCP-App-Communication-Architecture#enterprise-ai-host|details]]"},
+		{"id":"rt-mcp","type":"text","x":-976,"y":1040,"width":380,"height":180,"text":"### project-provisioning-mcp\n*MCP app / agent adapter* (Agent Runtime)\nA2A, /mcp, callbacks, panel proxy\n[[Provisioning-MCP-App-Communication-Architecture#provisioning-mcp-app-server|details]]"},
+		{"id":"rt-platform","type":"text","x":-452,"y":1040,"width":380,"height":180,"text":"### Domain Platform API\n*Domain API*\nCards, validate, execute, job status\n[[System-Landscape#2-domain-platform-api|details]]"},
+		{"id":"rt-core","type":"text","x":72,"y":1040,"width":380,"height":180,"text":"### Core Backend API\n*System of record*\nCreates SystemJob, publishes message\n[[Provisioning-Agent-Execution-Architecture#architectural-decision|details]]"},
+		{"id":"rt-worker","type":"text","x":596,"y":1040,"width":380,"height":180,"text":"### Background worker\n*Existing worker*\nProjectProvisioningConsumer\n[[Provisioning-Agent-Execution-Architecture#context--problem-statement|details]]"},
+		{"id":"rt-job","type":"text","x":1120,"y":1040,"width":380,"height":180,"text":"### SystemJob (Database)\n*Durable job state*\nPolled by agents, WebSockets to web app\n[[Provisioning-Agent-Execution-Architecture#polling-mechanism|polling]]"},
+		{"id":"rt-panel","type":"text","x":-1500,"y":1360,"width":380,"height":180,"text":"### Adaptive Card iframe\n*HITL panel*\nScope → source → plan → submit → progress\n[[Adaptive-Card-HITL-POC#42-standard-card-kinds|card kinds]]"},
+		{"id":"rt-redis","type":"text","x":-976,"y":1360,"width":380,"height":180,"text":"### Redis (optional)\n*Session state*\nCorrelation only, never tokens\n[[Provisioning-MCP-App-Communication-Architecture#token-security--session-storage|details]]"},
+		{"id":"rt-spa","type":"text","x":72,"y":1360,"width":380,"height":180,"text":"### Web application\n*Existing application path*\nSame Core pipeline, cookie session\n[[Provisioning-Agent-Execution-Architecture#3-antiforgery--csrf-boundary-isolation|CSRF]]"}
+	],
+	"edges": [
+		{"id":"e-howto-parent","fromNode":"howto","fromSide":"right","toNode":"parent","toSide":"left","label":"start here"},
+		{"id":"e-parent-gaps","fromNode":"parent","fromSide":"right","toNode":"gaps","toSide":"left","label":"DoD check","color":"1"},
+		{"id":"e-parent-landscape","fromNode":"parent","fromSide":"bottom","toNode":"grp-landscape","toSide":"top","label":"system context","color":"6"},
+		{"id":"e-parent-provisioning","fromNode":"parent","fromSide":"bottom","toNode":"grp-provisioning","toSide":"top","label":"reference implementation","color":"6"},
+		{"id":"e-landscape-comm","fromNode":"landscape","fromSide":"right","toNode":"comm","toSide":"left","label":"AI host integration"},
+		{"id":"e-comm-exec","fromNode":"comm","fromSide":"right","toNode":"exec","toSide":"left","label":"Platform → Core"},
+		{"id":"e-hitl-comm","fromNode":"hitl","fromSide":"top","toNode":"comm","toSide":"top","label":"card lineage"},
+		{"id":"e-provisioning-runtime","fromNode":"grp-provisioning","fromSide":"bottom","toNode":"grp-runtime","toSide":"top","label":"describes","color":"2"},
+
+		{"id":"r-host-mcp","fromNode":"rt-host","fromSide":"right","toNode":"rt-mcp","toSide":"left","label":"A2A / MCP ⇄ callbacks"},
+		{"id":"r-mcp-platform","fromNode":"rt-mcp","fromSide":"right","toNode":"rt-platform","toSide":"left","label":"user bearer"},
+		{"id":"r-platform-core","fromNode":"rt-platform","fromSide":"right","toNode":"rt-core","toSide":"left","label":"forwarded bearer"},
+		{"id":"r-core-worker","fromNode":"rt-core","fromSide":"right","toNode":"rt-worker","toSide":"left","label":"publish"},
+		{"id":"r-worker-job","fromNode":"rt-worker","fromSide":"right","toNode":"rt-job","toSide":"left","label":"update"},
+		{"id":"r-host-panel","fromNode":"rt-host","fromSide":"bottom","toNode":"rt-panel","toSide":"top","label":"mount iframe"},
+		{"id":"r-panel-mcp","fromNode":"rt-panel","fromSide":"right","toNode":"rt-mcp","toSide":"bottom","label":"same-origin API"},
+		{"id":"r-mcp-redis","fromNode":"rt-mcp","fromSide":"bottom","toNode":"rt-redis","toSide":"top","label":"correlation"},
+		{"id":"r-spa-core","fromNode":"rt-spa","fromSide":"top","toNode":"rt-core","toSide":"bottom","label":"cookie session"}
+	]
+}

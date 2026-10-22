@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brownbag Demo: 7-Stage Agentic Delivery Blueprint & Redesign Studio</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="dark-theme">
+  <div class="studio-container">
+    <header class="studio-header">
+      <div class="header-left">
+        <div class="logo-box">📐</div>
+        <div>
+          <h1>Agentic Delivery Blueprint & Workflow Redesign Studio</h1>
+          <p class="subtitle">Reference Lifecycle: 7-Stage Delivery Pattern · Stage Gates · Definition of Done Auditor</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-auto-classify" class="btn btn-primary">⚡ Auto-Redesign Workflow</button>
+        <button id="btn-reset-studio" class="btn btn-ghost">🔄 Reset Studio</button>
+      </div>
+    </header>
+
+    <nav class="studio-tabs">
+      <button class="nav-tab active" data-tab="tab-redesign">1. Step Redesign Taxonomy (5-Way)</button>
+      <button class="nav-tab" data-tab="tab-gates">2. 7-Stage Lifecycle & Gates</button>
+      <button class="nav-tab" data-tab="tab-gaps">3. Definition of Done Gap Auditor</button>
+    </nav>
+
+    <main class="studio-content">
+      <!-- Tab 1: 5-Way Taxonomy Board -->
+      <section class="tab-panel active" id="tab-redesign">
+        <div class="taxonomy-intro">
+          <h3>Current-State Workflow: Legacy Project Provisioning (5 Steps)</h3>
+          <p>Classify legacy operational tasks into the 5 core redesign categories to eliminate waste and establish strict human/agent boundaries:</p>
+        </div>
+
+        <div class="taxonomy-board">
+          <!-- Column 1: Automate -->
+          <div class="tax-column" id="col-automate">
+            <div class="col-header automate">
+              <span class="col-badge">Automate</span>
+              <span class="col-count" id="count-automate">0</span>
+            </div>
+            <div class="col-desc">Deterministic API retrieval, validation, or queue publish.</div>
+            <div class="col-cards" id="cards-automate"></div>
+          </div>
+
+          <!-- Column 2: Assist -->
+          <div class="tax-column" id="col-assist">
+            <div class="col-header assist">
+              <span class="col-badge">Assist</span>
+              <span class="col-count" id="count-assist">0</span>
+            </div>
+            <div class="col-desc">LLM drafting, summarization, or recommendation.</div>
+            <div class="col-cards" id="cards-assist"></div>
+          </div>
+
+          <!-- Column 3: Approve -->
+          <div class="tax-column" id="col-approve">
+            <div class="col-header approve">
+              <span class="col-badge">Approve</span>
+              <span class="col-count" id="count-approve">0</span>
+            </div>
+            <div class="col-desc">Human reviews structured evidence before write.</div>
+            <div class="col-cards" id="cards-approve"></div>
+          </div>
+
+          <!-- Column 4: Escalate -->
+          <div class="tax-column" id="col-escalate">
+            <div class="col-header escalate">
+              <span class="col-badge">Escalate</span>
+              <span class="col-count" id="count-escalate">0</span>
+            </div>
+            <div class="col-desc">Policy exception, ambiguity, or security tripwire.</div>
+            <div class="col-cards" id="cards-escalate"></div>
+          </div>
+
+          <!-- Column 5: Remove -->
+          <div class="tax-column" id="col-remove">
+            <div class="col-header remove">
+              <span class="col-badge">Remove</span>
+              <span class="col-count" id="count-remove">0</span>
+            </div>
+            <div class="col-desc">Duplicate approval, spreadsheet re-entry, or waste.</div>
+            <div class="col-cards" id="cards-remove"></div>
+          </div>
+        </div>
+
+        <!-- Initial Unclassified Tasks Pool -->
+        <div class="unclassified-pool" id="unclassified-pool">
+          <h4>Unclassified Legacy Tasks (Click task to assign or click 'Auto-Redesign Workflow'):</h4>
+          <div class="task-pool-row" id="task-pool-row">
+            <!-- Injected via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 2: 7-Stage Lifecycle & Gates -->
+      <section class="tab-panel" id="tab-gates">
+        <div class="gates-timeline">
+          <div class="stage-card" data-stage="0">
+            <div class="stage-num">Stage 0</div>
+            <h4>Qualify the Opportunity</h4>
+            <p>Named business sponsor, viable human fallback, accessible data.</p>
+            <span class="gate-status pass">✓ Gate Passed</span>
+          </div>
+          <div class="stage-card" data-stage="1">
+            <div class="stage-num">Stage 1</div>
+            <h4>Discover Current Workflow</h4>
+            <p>Service blueprint, touch time, failure rate, auth obligations.</p>
+            <span class="gate-status pass">✓ Gate Passed</span>
+          </div>
+          <div class="stage-card" data-stage="2">
+            <div class="stage-num">Stage 2</div>
+            <h4>Redesign Future State</h4>
+            <p>Automate / Assist / Approve split; structured controls over chat.</p>
+            <span class="gate-status pass">✓ Gate Passed</span>
+          </div>
+          <div class="stage-card" data-stage="3">
+            <div class="stage-num">Stage 3</div>
+            <h4>Contracts & Evaluation</h4>
+            <p>TypeSpec schemas, threat model, eval pass criteria before prompt tuning.</p>
+            <span class="gate-status pass">✓ Gate Passed</span>
+          </div>
+          <div class="stage-card" data-stage="4">
+            <div class="stage-num">Stage 4</div>
+            <h4>Thin Vertical Slice</h4>
+            <p>One real user identity, one real Domain API, one real DB commit.</p>
+            <span class="gate-status pass">✓ Gate Passed</span>
+          </div>
+          <div class="stage-card" data-stage="5">
+            <div class="stage-num">Stage 5</div>
+            <h4>Harden for Production</h4>
+            <p>Idempotency, circuit breaking, delegated bearer token pass-through.</p>
+            <span class="gate-status warn">⚠️ In Progress</span>
+          </div>
+          <div class="stage-card" data-stage="6">
+            <div class="stage-num">Stage 6</div>
+            <h4>Deploy & Operate</h4>
+            <p>Continuous evaluation, outcome baseline measurement, feedback loop.</p>
+            <span class="gate-status pending">⏳ Pending</span>
+          </div>
+        </div>
+
+        <div class="stage-detail-box" id="stage-detail-box">
+          <h3>Gate Requirement Checklist: Stage 4 (Thin Vertical Slice)</h3>
+          <ul class="checklist">
+            <li><span class="check-icon">✓</span> Enterprise AI Host invokes the agent through standard A2A JSON-RPC.</li>
+            <li><span class="check-icon">✓</span> Adapter resolves user & conversation context without hardcoded credentials.</li>
+            <li><span class="check-icon">✓</span> User reviews structured evidence in an Adaptive Card.</li>
+            <li><span class="check-icon">✓</span> Approved write enters existing Core Backend API & message queue.</li>
+            <li><span class="check-icon">✓</span> Correlated logs connect conversation, tool call, and database row.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Tab 3: Definition of Done Gap Auditor -->
+      <section class="tab-panel" id="tab-gaps">
+        <div class="gaps-container">
+          <div class="gaps-header">
+            <h3>Definition of Done (DoD) Gap Analysis</h3>
+            <p>Auditing <code>project-provisioning-mcp</code> against production release standards (source: <code>Agentic-Delivery-Map.canvas</code>):</p>
+          </div>
+
+          <div class="gaps-grid">
+            <div class="gap-card gap-open">
+              <span class="gap-badge open">Gap 1: Core API Idempotency</span>
+              <h4>Core API Ignores Idempotency-Key</h4>
+              <p>Replay protection currently exists only in the Domain Platform API layer; Core Backend API still accepts duplicate direct HTTP posts without lease check.</p>
+              <div class="gap-action">Remediation: Add distributed Redis filter attribute to Core Controller.</div>
+            </div>
+
+            <div class="gap-card gap-open">
+              <span class="gap-badge open">Gap 2: Card Accessibility</span>
+              <h4>Card Accessibility & i18n Not Certified</h4>
+              <p>Adaptive Card JSON payloads currently hardcode English labels and lack ARIA live region bindings for screen readers.</p>
+              <div class="gap-action">Remediation: Integrate resource bundle localization in Domain API.</div>
+            </div>
+
+            <div class="gap-card gap-resolved">
+              <span class="gap-badge resolved">Resolved: Execution Parity</span>
+              <h4>Single Execution Path (ADR Option B)</h4>
+              <p>Enforced HTTP delegation to Core Backend API. Zero duplicate business logic in MCP or Domain API layer.</p>
+              <div class="gap-action">Status: Certified in Stage 4 Thin Slice.</div>
+            </div>
+
+            <div class="gap-card gap-resolved">
+              <span class="gap-badge resolved">Resolved: Identity Pass-Through</span>
+              <h4>Zero Privilege Escalation</h4>
+              <p>Authentic Entra ID delegated bearer token forwarded from host to Core Backend API. No admin credentials in UI.</p>
+              <div class="gap-action">Status: Verified with 403 Forbidden tests.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

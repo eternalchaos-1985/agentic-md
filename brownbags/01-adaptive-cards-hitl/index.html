@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brownbag Demo: Human-in-the-Loop (HITL) Adaptive Cards with MCP</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="dark-theme">
+  <div class="app-container">
+    <!-- Top Bar / Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="agent-avatar">🤖</div>
+        <div class="header-titles">
+          <div class="title-row">
+            <h1>Enterprise AI Host</h1>
+            <span class="badge badge-purple">AgentBase A2A Protocol</span>
+            <span class="badge badge-blue">HITL V5 Production</span>
+          </div>
+          <p class="subtitle">Reference Workflow: Project & Workspace Provisioning Agent (<code id="corr-summary">triad: idle</code>)</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-toggle-inspector" class="btn btn-secondary">
+          <span class="icon">🔍</span> Inspect Protocol & State
+        </button>
+        <button id="btn-reset-demo" class="btn btn-ghost" title="Reset Demo to Initial State">
+          <span class="icon">🔄</span> Reset Demo
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace: Split View -->
+    <main class="main-workspace">
+      <!-- Left Column: Conversational Host Thread -->
+      <section class="chat-column">
+        <div class="chat-header">
+          <div class="status-indicator">
+            <span class="pulse-dot"></span>
+            <span>Agent: <strong>project-provisioning-mcp (v1.0.0)</strong></span>
+          </div>
+          <span class="chat-session-id">Job: <span id="lbl-job-id">job-89241</span></span>
+        </div>
+
+        <div class="chat-messages" id="chat-messages">
+          <!-- Initial Welcome Message -->
+          <div class="message message-agent">
+            <div class="msg-avatar">🤖</div>
+            <div class="msg-bubble">
+              <div class="msg-meta">Provisioning Agent · 09:30 AM</div>
+              <p>Hello! I am your <strong>Project Provisioning Assistant</strong>. I help configure, validate, and provision strategic enterprise projects and workspaces.</p>
+              <p>You can ask me questions or tap a suggestion chip below to launch a governed provisioning cycle.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Composer Chips -->
+        <div class="composer-chips-container">
+          <div class="chips-label">Context-Aware Suggested Prompts:</div>
+          <div class="chips-row" id="chips-row">
+            <button class="chip" data-prompt="Provision new strategic project for FY26">⚡ Provision Project for FY26</button>
+            <button class="chip" data-prompt="Show available source templates">📋 Show Available Templates</button>
+            <button class="chip" data-prompt="Explain governance policy for fiscal rollovers">❓ Governance Policy FAQ</button>
+          </div>
+        </div>
+
+        <!-- Chat Input Form -->
+        <form class="chat-input-area" id="chat-form">
+          <input type="text" id="chat-input" placeholder="Type a message or trigger intent..." autocomplete="off">
+          <button type="submit" class="btn btn-primary" id="btn-send">
+            <span>Send</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+          </button>
+        </form>
+      </section>
+
+      <!-- Right Column: Host-Rendered Adaptive Card Panel (HITL Surface) -->
+      <section class="card-column">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-icon">📋</span>
+            <div>
+              <h2>Human-in-the-Loop Control Surface</h2>
+              <p class="panel-desc">Deterministic UI mounted via MCP App resource contract</p>
+            </div>
+          </div>
+          <div class="card-phase-pill" id="card-phase-pill">
+            <span class="phase-indicator"></span>
+            <span id="lbl-phase-name">Awaiting Activation</span>
+          </div>
+        </div>
+
+        <!-- Card Container (Mount Point) -->
+        <div class="card-mount-container" id="card-mount">
+          <!-- Standby Placeholder -->
+          <div class="standby-view" id="standby-view">
+            <div class="standby-graphic">📑</div>
+            <h3>Adaptive Card Surface Ready</h3>
+            <p>Trigger a provisioning action in chat or click the chip to mount the interactive HITL review card.</p>
+            <button class="btn btn-primary" id="btn-quick-launch">
+              🚀 Launch Provisioning Flow
+            </button>
+          </div>
+
+          <!-- Dynamic Adaptive Card Render View (Injected via JS) -->
+          <div class="adaptive-card-frame hidden" id="card-frame">
+            <!-- Dynamic Content Injected Here -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Side Protocol & Architecture Inspector Drawer -->
+    <aside class="inspector-drawer hidden" id="inspector-drawer">
+      <div class="inspector-header">
+        <h3>Architecture & Protocol Inspector</h3>
+        <button class="btn-close" id="btn-close-inspector">&times;</button>
+      </div>
+      <div class="inspector-body">
+        <div class="inspector-tabs">
+          <button class="tab-btn active" data-tab="tab-triad">Correlation Triad</button>
+          <button class="tab-btn" data-tab="tab-payload">Adaptive Card JSON</button>
+          <button class="tab-btn" data-tab="tab-telemetry">Telemetry & Spans</button>
+        </div>
+
+        <div class="tab-content active" id="tab-triad">
+          <h4>Distributed Correlation Triad</h4>
+          <p class="tab-hint">Binds conversation host, UI micro-frontend, and backend worker without sharing credentials:</p>
+          <div class="triad-grid">
+            <div class="triad-item">
+              <span class="triad-key">jobId (Host Task ID)</span>
+              <code id="inspector-jobid">job-89241</code>
+            </div>
+            <div class="triad-item">
+              <span class="triad-key">appId (Iframe / UI Session)</span>
+              <code id="inspector-appid">app-pv-4481</code>
+            </div>
+            <div class="triad-item">
+              <span class="triad-key">requestId (Backend Job GUID)</span>
+              <code id="inspector-requestid">pending_submission</code>
+            </div>
+          </div>
+          <div class="inspector-section">
+            <h5>Security Boundary</h5>
+            <div class="security-tag-list">
+              <span class="sec-tag">✓ Delegated User Bearer Token</span>
+              <span class="sec-tag">✓ No Downstream DB Secrets</span>
+              <span class="sec-tag">✓ REST Status Polling (No Raw Queues)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-payload">
+          <h4>Authoritative Card Payload (Domain API Output)</h4>
+          <pre><code id="json-card-payload">// Active card payload will appear here...</code></pre>
+        </div>
+
+        <div class="tab-content" id="tab-telemetry">
+          <h4>OpenTelemetry Spans & Callbacks</h4>
+          <div class="telemetry-log" id="telemetry-log">
+            <div class="log-entry">[09:30:00] A2A Protocol initialized (Host -> project-provisioning-mcp)</div>
+            <div class="log-entry">[09:30:01] GET /.well-known/agent-card.json HTTP/1.1 200 OK</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

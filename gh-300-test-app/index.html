@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Microsoft GH-300: GitHub Copilot Exam Simulator & Practice Suite</title>
+  <meta name="description" content="Realistic practice exam and questionnaire simulator for Microsoft Exam GH-300: GitHub Copilot certification. User-sourced questions, official explanations, and domain breakdown.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="theme-copilot-dark">
+  <div id="app-container" class="app-layout">
+    <!-- Top Navigation Header -->
+    <header class="app-header" id="main-header">
+      <div class="header-branding">
+        <div class="logo-badge">
+          <svg class="copilot-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5A10 10 0 0 0 12 2z"/>
+          </svg>
+          <span class="exam-pill">GH-300</span>
+        </div>
+        <div class="title-group">
+          <h1 class="app-title">GitHub Copilot Certification Exam Simulator</h1>
+          <span class="sub-badge">Official Full Exam Bank • 65 Scenario Questions (Full Coverage)</span>
+        </div>
+      </div>
+
+      <!-- Mode Selector -->
+      <nav class="mode-nav" aria-label="Study modes">
+        <button id="mode-exam-btn" class="nav-tab active" data-mode="exam" title="Timed Exam Simulation">
+          <span class="tab-icon">⏱️</span> Exam Simulator
+        </button>
+        <button id="mode-practice-btn" class="nav-tab" data-mode="practice" title="Instant Answer Explanations">
+          <span class="tab-icon">💡</span> Practice Mode
+        </button>
+        <button id="mode-flashcard-btn" class="nav-tab" data-mode="flashcards" title="Rapid Card Drill">
+          <span class="tab-icon">⚡</span> Flashcards
+        </button>
+        <button id="mode-explorer-btn" class="nav-tab" data-mode="explorer" title="Browse Question Directory">
+          <span class="tab-icon">🔍</span> Question Explorer
+        </button>
+      </nav>
+
+      <!-- Utility Header Bar -->
+      <div class="header-actions">
+        <!-- Live Exam Timer -->
+        <div id="exam-timer-container" class="timer-badge" title="Exam Timer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span id="exam-timer-display">90:00</span>
+          <button id="timer-toggle-btn" class="icon-btn-tiny" title="Pause/Resume Timer">⏸️</button>
+        </div>
+
+        <!-- Custom Filter / Reset -->
+        <button id="reset-session-btn" class="btn-ghost" title="Reset Current Session">🔄 Reset</button>
+        <button id="theme-toggle-btn" class="btn-ghost icon-only" title="Toggle Theme">✨</button>
+      </div>
+    </header>
+
+    <!-- Global Progress Bar -->
+    <div class="progress-bar-wrapper">
+      <div class="progress-info-bar">
+        <span id="progress-text">Question 1 of 30 (0% Completed)</span>
+        <span id="score-mini-counter">Answered: 0/30 • Flagged: 0</span>
+      </div>
+      <div class="progress-track">
+        <div id="exam-progress-fill" class="progress-fill" style="width: 3.33%;"></div>
+      </div>
+    </div>
+
+    <!-- Main Workspace Area -->
+    <div class="main-content-layout">
+      <!-- Left / Center: Question Stage -->
+      <main class="question-stage" id="question-stage">
+        
+        <!-- EXAM & PRACTICE VIEW -->
+        <section id="quiz-view" class="active-view">
+          <div class="question-card" id="active-question-card">
+            
+            <!-- Meta Info Ribbon -->
+            <div class="card-meta-ribbon">
+              <div class="meta-left">
+                <span id="q-domain-badge" class="badge-domain">Responsible AI</span>
+                <span id="q-topic-tag" class="tag-topic">Fairness & Bias</span>
+                <span id="q-difficulty-badge" class="badge-difficulty diff-medium">Medium</span>
+                <span id="q-id-badge" class="badge-id">GH300-Q01</span>
+              </div>
+              <div class="meta-right">
+                <button id="btn-flag-question" class="btn-flag" title="Flag for Review">
+                  <span class="flag-icon">🚩</span> <span id="flag-label">Flag for Review</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Question Stem -->
+            <div class="question-body">
+              <div id="q-multi-hint" class="multi-select-notice" style="display: none;">
+                ⚠️ <strong>Multi-Select Question:</strong> Select all correct options that apply.
+              </div>
+              <h2 id="q-text" class="question-stem-text">Question loading...</h2>
+              
+              <!-- Optional Code Snippet Block -->
+              <div id="q-code-container" class="code-preview-block" style="display: none;">
+                <pre><code id="q-code-content"></code></pre>
+              </div>
+            </div>
+
+            <!-- Answer Options List -->
+            <div class="options-container" id="options-list" role="radiogroup" aria-labelledby="q-text">
+              <!-- Dynamically populated options -->
+            </div>
+
+            <!-- Practice Mode Explanation Accordion -->
+            <div id="explanation-container" class="explanation-accordion" style="display: none;">
+              <div class="explanation-header">
+                <div class="exp-title">
+                  <span class="bulb-icon">💡</span>
+                  <strong>Exam Answer Rationale & Analysis</strong>
+                </div>
+                <span id="community-stat-pill" class="badge-community">96% Community Consensus</span>
+              </div>
+              <div class="explanation-body">
+                <div class="answer-verdict" id="exp-verdict"></div>
+                <div class="exp-detail-text" id="exp-text"></div>
+                <div class="exp-reference-box">
+                  <span class="ref-label">📚 Official Reference:</span>
+                  <span id="exp-reference-text">Microsoft Learn / GitHub Copilot Documentation</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Bottom Action Controls -->
+            <div class="question-actions-footer">
+              <div class="action-left">
+                <button id="btn-prev-q" class="btn-secondary" disabled>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                  Previous
+                </button>
+                <button id="btn-clear-selection" class="btn-ghost-secondary">Clear</button>
+              </div>
+
+              <div class="action-center">
+                <button id="btn-reveal-hint" class="btn-accent-soft" style="display: none;">
+                  💡 Show Explanation
+                </button>
+              </div>
+
+              <div class="action-right">
+                <button id="btn-next-q" class="btn-primary">
+                  Next
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+                <button id="btn-submit-exam" class="btn-submit-exam" style="display: none;">
+                  Finish & Submit Exam
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- FLASHCARDS VIEW -->
+        <section id="flashcards-view" class="view-panel" style="display: none;">
+          <div class="flashcards-container">
+            <div class="flashcard-toolbar">
+              <span id="flashcard-progress">Card 1 of 30</span>
+              <div class="flashcard-domain-filter">
+                <label for="flashcard-filter-select">Domain:</label>
+                <select id="flashcard-filter-select" class="form-select">
+                  <option value="ALL">All Domains</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flashcard-scene" id="flashcard-scene">
+              <div class="flashcard" id="flashcard-element">
+                <div class="flashcard-face flashcard-front">
+                  <div class="card-meta">
+                    <span id="fc-domain" class="badge-domain">Domain</span>
+                    <span id="fc-id" class="badge-id">Q#</span>
+                  </div>
+                  <div class="fc-prompt" id="fc-question">Click card or press Spacebar to flip</div>
+                  <div class="fc-hint">💡 Tap or click anywhere on the card to reveal the answer</div>
+                </div>
+                <div class="flashcard-face flashcard-back">
+                  <div class="card-meta">
+                    <span class="badge-correct">Answer & Official Concept</span>
+                  </div>
+                  <div class="fc-answer" id="fc-answer">Answer text</div>
+                  <div class="fc-explanation" id="fc-explanation">Rationale</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flashcard-controls">
+              <button id="fc-prev" class="btn-secondary">Previous Card</button>
+              <button id="fc-flip-btn" class="btn-accent">Flip Card (Space)</button>
+              <button id="fc-next" class="btn-primary">Next Card</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- EXPLORER / QUESTION REPOSITORY VIEW -->
+        <section id="explorer-view" class="view-panel" style="display: none;">
+          <div class="explorer-container">
+            <div class="explorer-header-bar">
+              <div class="search-input-wrap">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="explorer-search-input" placeholder="Search questions, commands, keywords (/tests, CLI, public code, fairness)...">
+              </div>
+              <div class="filter-controls">
+                <select id="explorer-domain-filter" class="form-select">
+                  <option value="ALL">All Domains (30)</option>
+                </select>
+                <select id="explorer-diff-filter" class="form-select">
+                  <option value="ALL">All Difficulties</option>
+                  <option value="Easy">Easy</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Hard">Hard</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="explorer-results-count" class="results-tally">Showing 30 questions</div>
+
+            <div class="explorer-grid" id="explorer-grid">
+              <!-- Dynamically populated cards -->
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Right Sidebar: Question Matrix & Domain Mastery -->
+      <aside class="sidebar-matrix" id="sidebar-matrix">
+        <div class="matrix-card">
+          <div class="matrix-header">
+            <h3>Question Navigator</h3>
+            <span id="matrix-answered-tally" class="matrix-counter">0 / 30</span>
+          </div>
+
+          <!-- Status Legend -->
+          <div class="matrix-legend">
+            <span class="legend-item"><span class="dot dot-current"></span> Current</span>
+            <span class="legend-item"><span class="dot dot-answered"></span> Answered</span>
+            <span class="legend-item"><span class="dot dot-flagged"></span> Flagged</span>
+            <span class="legend-item"><span class="dot dot-unanswered"></span> Pending</span>
+          </div>
+
+          <!-- Question Grid (1-30) -->
+          <div class="matrix-grid" id="matrix-grid">
+            <!-- 30 interactive buttons populated by JS -->
+          </div>
+
+          <!-- Domain Breakdown Tracker -->
+          <div class="domain-summary-card">
+            <h4>Domain Coverage</h4>
+            <div class="domain-progress-list" id="domain-progress-list">
+              <!-- Dynamically populated domain bars -->
+            </div>
+          </div>
+
+          <!-- Submit / Review Action Button -->
+          <div class="matrix-footer-actions">
+            <button id="sidebar-submit-btn" class="btn-primary full-width">
+              Submit & View Scorecard
+            </button>
+            <button id="sidebar-filter-mistakes" class="btn-ghost-secondary full-width" style="display: none;">
+              Review Incorrect Only
+            </button>
+            <button id="sidebar-retake-btn" class="btn-accent-soft full-width" style="display: none; margin-top: 0.4rem;">
+              🔄 Retake / New Exam
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- EXAM RESULT SCORECARD MODAL -->
+    <div class="modal-backdrop" id="score-modal" style="display: none;">
+      <div class="modal-card result-modal-card">
+        <div class="modal-header-banner" id="modal-banner">
+          <div class="banner-status-icon" id="modal-badge-icon">🏆</div>
+          <h2 id="modal-verdict-title">Exam Completed!</h2>
+          <p id="modal-verdict-sub">Here is your comprehensive GH-300 performance summary.</p>
+        </div>
+
+        <div class="modal-body-content">
+          <!-- Big Score Dial -->
+          <div class="score-showcase">
+            <div class="score-circle-container">
+              <div class="score-number-display">
+                <span id="score-scaled-value">850</span>
+                <span class="score-max-scale">/ 1000</span>
+              </div>
+              <div class="score-percentage-tag" id="score-percentage-tag">85% Correct (25 / 30)</div>
+              <div class="score-passing-cutoff">Passing Threshold: 700 / 1000 (70%)</div>
+            </div>
+            <div class="score-status-badge" id="score-pass-fail-badge">PASSED</div>
+          </div>
+
+          <!-- Domain Performance Breakdown -->
+          <div class="modal-domain-section">
+            <h3>Domain Competency Breakdown</h3>
+            <div class="domain-breakdown-table" id="modal-domain-table">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Recommendations & Next Steps -->
+          <div class="modal-study-recommendations" id="study-recommendations">
+            <h4>💡 Copilot Exam Readiness Tips:</h4>
+            <ul id="recommendations-list">
+              <li>Review the difference between Content Exclusions and .gitignore policies.</li>
+              <li>Practice using `@workspace` and `#selection` context variables in VS Code.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-modal-review-all" class="btn-secondary">Review All Questions</button>
+          <button id="btn-modal-review-mistakes" class="btn-accent">Review Mistakes Only</button>
+          <button id="btn-modal-export" class="btn-ghost">Export Markdown Report</button>
+          <button id="btn-modal-retake" class="btn-primary">Retake Exam</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CUSTOM IN-APP RESET CONFIRMATION MODAL (No window.confirm blockage) -->
+    <div class="modal-backdrop" id="reset-confirm-modal" style="display: none;">
+      <div class="modal-card confirm-modal-card">
+        <div class="confirm-modal-header">
+          <div class="confirm-icon">⚠️</div>
+          <h3>Reset Current Exam?</h3>
+          <p>This will permanently clear all your selected answers, review flags, and reset the 90-minute timer back to Question 1.</p>
+        </div>
+        <div class="confirm-modal-actions">
+          <button id="btn-cancel-reset" class="btn-secondary">Keep Working</button>
+          <button id="btn-confirm-reset" class="btn-primary danger-btn">Yes, Reset Everything</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CUSTOM IN-APP SUBMIT CONFIRMATION MODAL (No window.confirm blockage) -->
+    <div class="modal-backdrop" id="submit-confirm-modal" style="display: none;">
+      <div class="modal-card confirm-modal-card">
+        <div class="confirm-modal-header">
+          <div class="confirm-icon">📝</div>
+          <h3>Submit Exam for Scoring?</h3>
+          <p id="submit-confirm-msg">You have unanswered questions. Unanswered questions will be marked incorrect.</p>
+        </div>
+        <div class="confirm-modal-actions">
+          <button id="btn-cancel-submit" class="btn-secondary">Continue Test</button>
+          <button id="btn-confirm-submit" class="btn-primary">Finalize & Submit</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brownbag Demo: The One Execution Path Pattern</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="dark-theme">
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="logo-badge">⚡</div>
+        <div>
+          <h1>Enterprise Architecture: The "One Execution Path" Pattern</h1>
+          <p class="subtitle">Reference Decision: ADR Option B (HTTP Delegation to Core Backend API)</p>
+        </div>
+      </div>
+      <div class="header-controls">
+        <div class="role-selector-group">
+          <label for="sel-user-role">Simulated User Entitlement:</label>
+          <select id="sel-user-role" class="form-control-sm">
+            <option value="Contributor" selected>Contributor (Authorized to Provision)</option>
+            <option value="Viewer">Viewer (Read-Only · Expect 403 Forbidden)</option>
+          </select>
+        </div>
+        <button id="btn-reset" class="btn btn-ghost">🔄 Reset State</button>
+      </div>
+    </header>
+
+    <!-- Dual Path Screen -->
+    <main class="dual-workspace">
+      <!-- Path A: Standard Web App -->
+      <section class="path-panel path-web">
+        <div class="panel-header">
+          <div class="title-with-pill">
+            <span class="panel-icon">🌐</span>
+            <div>
+              <h2>Path A: Core Web Application</h2>
+              <p>Traditional browser SPA with cookie session & CSRF</p>
+            </div>
+          </div>
+          <span class="badge badge-purple">Cookie Auth + SignalR</span>
+        </div>
+
+        <div class="panel-content">
+          <div class="form-card">
+            <h3>New Project Provisioning Wizard</h3>
+            <div class="form-field">
+              <label>Project Name</label>
+              <input type="text" id="web-prj-name" class="form-control" value="PRJ-WEB-FY26-EXPANSION" readonly>
+            </div>
+            <div class="form-field">
+              <label>Target Scope</label>
+              <input type="text" class="form-control" value="US-EAST-01 (Global Operations)" readonly>
+            </div>
+
+            <div class="auth-pill-bar">
+              <span class="auth-pill">🍪 Cookie Session (HttpOnly)</span>
+              <span class="auth-pill">🛡️ Header: X-XSRF-TOKEN</span>
+              <span class="auth-pill">📡 Status: SignalR WebSocket</span>
+            </div>
+
+            <button class="btn btn-primary" id="btn-submit-web">
+              🚀 Submit Project via Web Wizard
+            </button>
+          </div>
+
+          <div class="status-box" id="web-status-box">
+            <div class="status-title">Client Status (SignalR Stream):</div>
+            <div class="status-msg" id="web-status-msg">Ready for user action.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Path B: Enterprise AI Host Agent -->
+      <section class="path-panel path-agent">
+        <div class="panel-header">
+          <div class="title-with-pill">
+            <span class="panel-icon">🤖</span>
+            <div>
+              <h2>Path B: Conversational AI Agent</h2>
+              <p>Host Chat / MCP Adapter / Domain Platform API</p>
+            </div>
+          </div>
+          <span class="badge badge-blue">Delegated Bearer + REST Poll</span>
+        </div>
+
+        <div class="panel-content">
+          <div class="form-card">
+            <h3>Conversational Agent Tool Execution</h3>
+            <div class="form-field">
+              <label>Agent Command Payload</label>
+              <pre class="json-code"><code>{
+  "operation": "execute_provisioning",
+  "templateId": "PRJ-2025-BASE",
+  "targetName": "PRJ-AGENT-FY26-EXPANSION",
+  "scope": "US-EAST-01"
+}</code></pre>
+            </div>
+
+            <div class="auth-pill-bar">
+              <span class="auth-pill">🔑 Delegated Bearer Token</span>
+              <span class="auth-pill">🔒 Header: Idempotency-Key</span>
+              <span class="auth-pill">🔄 Status: REST Polling</span>
+            </div>
+
+            <div class="action-btn-row">
+              <button class="btn btn-primary" id="btn-submit-agent">
+                🤖 Trigger Agent Command
+              </button>
+              <button class="btn btn-secondary" id="btn-simulate-duplicate" title="Test Idempotency Replay Protection">
+                🔁 Simulate Replay Retry
+              </button>
+            </div>
+          </div>
+
+          <div class="status-box" id="agent-status-box">
+            <div class="status-title">Agent Status (REST Poll):</div>
+            <div class="status-msg" id="agent-status-msg">Ready for agent dispatch.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Converged Core Pipeline & Database Inspector -->
+    <footer class="converged-pipeline-inspector">
+      <div class="pipeline-header">
+        <div class="pipeline-title">
+          <span class="pipeline-indicator pulse-dot"></span>
+          <h3>Converged Core System of Record (Zero Duplicated Logic)</h3>
+        </div>
+        <div class="pipeline-tags">
+          <span class="tag">SQL Server (SystemJob)</span>
+          <span class="tag">MassTransit (Azure Service Bus)</span>
+          <span class="tag">ProjectProvisioningConsumer</span>
+        </div>
+      </div>
+
+      <div class="pipeline-flow-grid">
+        <!-- Step 1: API Boundary -->
+        <div class="pipe-node" id="node-api">
+          <div class="node-title">1. Ingestion Boundary</div>
+          <div class="node-body">
+            <div id="pipe-api-path">Awaiting Request...</div>
+            <div class="node-detail" id="pipe-api-auth">Auth: -</div>
+          </div>
+        </div>
+
+        <!-- Step 2: Core Backend API -->
+        <div class="pipe-node" id="node-core">
+          <div class="node-title">2. Core Backend API</div>
+          <div class="node-body">
+            <div class="node-highlight">POST /api/v1/projects/provision</div>
+            <div class="node-detail">Enforces business rules & transactional boundary</div>
+          </div>
+        </div>
+
+        <!-- Step 3: Database Job -->
+        <div class="pipe-node" id="node-db">
+          <div class="node-title">3. Enterprise Database</div>
+          <div class="node-body">
+            <div class="node-highlight">INSERT SystemJob (Status: New)</div>
+            <div class="node-detail" id="pipe-db-row">Rows: 0 Active Jobs</div>
+          </div>
+        </div>
+
+        <!-- Step 4: Message Bus & Worker -->
+        <div class="pipe-node" id="node-worker">
+          <div class="node-title">4. Background Worker</div>
+          <div class="node-body">
+            <div class="node-highlight">ProvisionProjectConsumer</div>
+            <div class="node-detail" id="pipe-worker-status">Idle</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Execution Log Stream -->
+      <div class="audit-log-bar" id="audit-log-stream">
+        <span class="log-item">[INIT] System ready. Both Web UI and Conversational Agent converge on Core Backend API.</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brownbag Demo: MCP & A2A Enterprise Agent Runtime</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="dark-theme">
+  <div class="workbench-container">
+    <header class="workbench-header">
+      <div class="header-brand">
+        <div class="badge-icon">🔌</div>
+        <div>
+          <h1>Enterprise Agent Runtime & Protocol Workbench</h1>
+          <p class="subtitle">Reference Container: <code>project-provisioning-mcp (v1.0.0)</code> · A2A & MCP Streamable HTTP</p>
+        </div>
+      </div>
+      <div class="server-status-pill">
+        <span class="status-dot"></span>
+        <span>Container: <strong>HTTP 200 Ready</strong> (:8080)</span>
+      </div>
+    </header>
+
+    <nav class="workbench-tabs">
+      <button class="nav-tab active" data-tab="tab-a2a">1. A2A Discovery (agent-card.json)</button>
+      <button class="nav-tab" data-tab="tab-mcp">2. MCP Streamable HTTP Console</button>
+      <button class="nav-tab" data-tab="tab-triad">3. Correlation Triad & Redis Cache</button>
+      <button class="nav-tab" data-tab="tab-sandbox">4. Sandbox Security Bridge</button>
+    </nav>
+
+    <main class="tab-viewport">
+      <!-- Tab 1: A2A Discovery -->
+      <section class="tab-panel active" id="tab-a2a">
+        <div class="panel-layout">
+          <div class="control-box">
+            <h3>A2A Handshake & Discovery</h3>
+            <p>The Enterprise AI Host automatically queries the well-known discovery URI to discover agent capabilities, authentication requirements, and tool schemas.</p>
+            <div class="endpoint-bar">
+              <span class="method">GET</span>
+              <span class="url">https://agent-runtime.internal/.well-known/agent-card.json</span>
+            </div>
+            <button class="btn btn-primary" id="btn-fetch-card">⚡ Execute Discovery Query</button>
+          </div>
+          <div class="code-box">
+            <div class="code-header">Response: agent-card.json (Application/JSON)</div>
+            <pre><code id="code-agent-card">// Click 'Execute Discovery Query' to load payload...</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 2: MCP Tool Console -->
+      <section class="tab-panel" id="tab-mcp">
+        <div class="panel-layout">
+          <div class="control-box">
+            <h3>MCP Streamable HTTP Tool Invoker</h3>
+            <p>Dispatches stateless JSON-RPC tool calls to <code>POST /mcp</code>. Each invocation runs in a lightweight, scalable HTTP handler.</p>
+            
+            <div class="form-group">
+              <label>Select Tool</label>
+              <select id="sel-mcp-tool" class="form-control">
+                <option value="validate_provisioning_scope">validate_provisioning_scope</option>
+                <option value="execute_provisioning_plan" selected>execute_provisioning_plan</option>
+                <option value="get_job_progress">get_job_progress</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Arguments (JSON)</label>
+              <textarea id="txt-mcp-args" class="form-control" rows="5">
+{
+  "scopeId": "US-EAST-01",
+  "templateId": "PRJ-2025-BASE",
+  "fiscalYear": "2026"
+}</textarea>
+            </div>
+
+            <button class="btn btn-primary" id="btn-invoke-mcp">🚀 Send MCP Tool Call</button>
+          </div>
+
+          <div class="code-box">
+            <div class="code-header">Streamable HTTP SSE / Chunk Stream</div>
+            <pre><code id="code-mcp-stream">// Tool execution stream will appear here...</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Correlation Triad & Redis Cache -->
+      <section class="tab-panel" id="tab-triad">
+        <div class="triad-workbench">
+          <div class="triad-explainer">
+            <h3>The Correlation Triad State Lifecycle</h3>
+            <p>Maintains end-to-end trace correlation across the conversation host, client micro-frontend, and asynchronous backend queue.</p>
+            <button class="btn btn-primary" id="btn-run-triad-sim">🔄 Run Provisioning Lifecycle State Trace</button>
+          </div>
+
+          <div class="triad-cards-row">
+            <div class="triad-col-card">
+              <span class="triad-badge">Host Context</span>
+              <h4>jobId</h4>
+              <p class="triad-val" id="triad-host-val">job-alpha-89241</p>
+              <span class="triad-sub">Assigned by Enterprise AI Host</span>
+            </div>
+            <div class="triad-col-card">
+              <span class="triad-badge">UI Session</span>
+              <h4>appId</h4>
+              <p class="triad-val" id="triad-app-val">app-pv-4481</p>
+              <span class="triad-sub">Mounted Adaptive Card Iframe</span>
+            </div>
+            <div class="triad-col-card">
+              <span class="triad-badge">Backend Queue</span>
+              <h4>requestId</h4>
+              <p class="triad-val" id="triad-req-val">pending_commit</p>
+              <span class="triad-sub">Durable GUID in SQL Database</span>
+            </div>
+          </div>
+
+          <div class="redis-inspector">
+            <h4>Distributed Redis Cache Entry: <code>session:job-alpha-89241</code></h4>
+            <pre><code id="code-redis-state">{
+  "status": "AWAITING_TRIGGER",
+  "ttlSeconds": 1800,
+  "lastUpdated": "09:30:00"
+}</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 4: Sandbox Security Bridge -->
+      <section class="tab-panel" id="tab-sandbox">
+        <div class="panel-layout">
+          <div class="control-box">
+            <h3>Iframe Sandboxing & Zero-Trust Perimeter</h3>
+            <p>Adaptive Card panels mount in a sandboxed iframe. Client-side actions emit strictly structured postMessage events back to the parent host.</p>
+            <div class="security-list">
+              <div class="sec-item">🛡️ <strong>Sandbox flags:</strong> <code>allow-scripts allow-forms</code> (No top navigation)</div>
+              <div class="sec-item">🔒 <strong>Zero Credentials:</strong> Downstream DB tokens never pass into the iframe DOM.</div>
+              <div class="sec-item">⚡ <strong>Same-Origin Proxy:</strong> Requests go through MCP adapter proxy.</div>
+            </div>
+            <button class="btn btn-primary" id="btn-test-sandbox">📤 Emit Simulated Action.Execute Event</button>
+          </div>
+
+          <div class="code-box">
+            <div class="code-header">PostMessage Security Event Log</div>
+            <div class="security-event-stream" id="sandbox-event-stream">
+              <div class="stream-item">[09:30:00] Iframe mounted: origin https://mcp.enterprise.internal</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

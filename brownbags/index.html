@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enterprise AI Agent Brownbag Suite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #080b12;
+      --card-bg: rgba(22, 28, 45, 0.75);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --cyan: #06b6d4;
+      --success: #10b981;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 40px 24px;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 40px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .badge-primary {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--cyan);
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      padding: 3px 10px;
+      border-radius: 9999px;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 720px;
+    }
+
+    .topic-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+
+    .topic-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .topic-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(99, 102, 241, 0.4);
+      box-shadow: 0 10px 30px -10px rgba(99, 102, 241, 0.3);
+    }
+
+    .topic-card.featured {
+      border-color: rgba(99, 102, 241, 0.5);
+      background: linear-gradient(135deg, rgba(30, 38, 64, 0.8), rgba(20, 26, 42, 0.8));
+    }
+
+    .featured-tag {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: rgba(99, 102, 241, 0.25);
+      color: #c7d2fe;
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      padding: 2px 8px;
+      border-radius: 9999px;
+    }
+
+    .topic-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+
+    .topic-card h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+
+    .topic-card p {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 3px 8px;
+      border-radius: 4px;
+      color: #d1d5db;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 10px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .architecture-banner {
+      background: rgba(22, 28, 45, 0.5);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .architecture-banner h3 {
+      font-size: 1.1rem;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .architecture-banner p {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .doc-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .doc-link {
+      color: var(--cyan);
+      font-size: 0.82rem;
+      text-decoration: none;
+      background: rgba(6, 182, 212, 0.08);
+      border: 1px solid rgba(6, 182, 212, 0.2);
+      padding: 4px 10px;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+
+    .doc-link:hover {
+      background: rgba(6, 182, 212, 0.16);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge-primary">Enterprise Architecture & Engineering</span>
+        <h1>Agentic Systems Brownbag Suite</h1>
+        <p class="subtitle">
+          Turnkey technical brownbags with slide flows, discussion guides, presenter run scripts, and live interactive demo apps based on the <strong>AgentBase Client Workflow-to-Agent</strong> pattern.
+        </p>
+      </div>
+    </header>
+
+    <div class="topic-grid">
+      <!-- Topic 1 (Focus / Featured) -->
+      <article class="topic-card featured">
+        <span class="featured-tag">Primary Focus Topic</span>
+        <div>
+          <div class="topic-number">SESSION 01 · 35-45 MIN</div>
+          <h2>Beyond Chat: Human-in-the-Loop (HITL) with Adaptive Cards & MCP</h2>
+          <p>
+            Why raw text chat fails enterprise compliance, and how host-rendered structured Adaptive Cards deliver deterministic reviews, soft-validation gates, and atomic approvals.
+          </p>
+          <div class="meta-tags">
+            <span class="tag">Audience: AI Engineers & UX</span>
+            <span class="tag">Surface: Adaptive Cards 1.5</span>
+            <span class="tag">Pattern: HITL PoC V5</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <a href="01-adaptive-cards-hitl/index.html" class="btn btn-primary" target="_blank">🚀 Launch Demo App</a>
+          <a href="01-adaptive-cards-hitl/README.md" class="btn btn-secondary">📖 Session Guide & Script</a>
+        </div>
+      </article>
+
+      <!-- Topic 2 -->
+      <article class="topic-card">
+        <div>
+          <div class="topic-number">SESSION 02 · 35-45 MIN</div>
+          <h2>The "One Execution Path" Pattern: Connecting Agents to Legacy Backends</h2>
+          <p>
+            Enforcing a single backend execution path for both web apps and AI agents. Covers delegated OAuth token pass-through, dual authorization boundaries, and idempotency replay leases.
+          </p>
+          <div class="meta-tags">
+            <span class="tag">Audience: Architects & Backend</span>
+            <span class="tag">Architecture: ADR Option B</span>
+            <span class="tag">Security: Zero Privilege Escalation</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <a href="02-one-execution-path/index.html" class="btn btn-primary" target="_blank">🚀 Launch Demo App</a>
+          <a href="02-one-execution-path/README.md" class="btn btn-secondary">📖 Session Guide & Script</a>
+        </div>
+      </article>
+
+      <!-- Topic 3 -->
+      <article class="topic-card">
+        <div>
+          <div class="topic-number">SESSION 03 · 35-45 MIN</div>
+          <h2>Model Context Protocol (MCP) & A2A in Action: Inside an Agent Runtime</h2>
+          <p>
+            Deep dive into enterprise protocols: agent discovery via <code>agent-card.json</code>, stateless MCP Streamable HTTP tool execution, the Correlation Triad in Redis, and iframe sandboxing.
+          </p>
+          <div class="meta-tags">
+            <span class="tag">Audience: Platform & Distributed Systems</span>
+            <span class="tag">Protocol: A2A JSON-RPC + MCP HTTP</span>
+            <span class="tag">State: Correlation Triad</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <a href="03-mcp-a2a-runtime/index.html" class="btn btn-primary" target="_blank">🚀 Launch Demo App</a>
+          <a href="03-mcp-a2a-runtime/README.md" class="btn btn-secondary">📖 Session Guide & Script</a>
+        </div>
+      </article>
+
+      <!-- Topic 4 -->
+      <article class="topic-card">
+        <div>
+          <div class="topic-number">SESSION 04 · 35-45 MIN</div>
+          <h2>From Workflow to Autonomous Agent: The 7-Stage Delivery Blueprint</h2>
+          <p>
+            The engineering delivery playbook: how to redesign legacy workflows using the 5-way taxonomy (Automate, Assist, Approve, Escalate, Remove) and audit against Definition of Done gates.
+          </p>
+          <div class="meta-tags">
+            <span class="tag">Audience: Delivery Leads & Product</span>
+            <span class="tag">Lifecycle: 7 Stages</span>
+            <span class="tag">Governance: DoD Gap Audit</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <a href="04-agentic-delivery-blueprint/index.html" class="btn btn-primary" target="_blank">🚀 Launch Demo App</a>
+          <a href="04-agentic-delivery-blueprint/README.md" class="btn btn-secondary">📖 Session Guide & Script</a>
+        </div>
+      </article>
+    </div>
+
+    <section class="architecture-banner">
+      <h3>Root Architecture References</h3>
+      <p>All demo applications and discussion scripts are grounded in the repository's core specification files:</p>
+      <div class="doc-links">
+        <a class="doc-link" href="../AgentBase Client Workflow-to-Agent.md">📄 AgentBase Client Workflow-to-Agent.md</a>
+        <a class="doc-link" href="../System-Landscape.md">📄 System-Landscape.md</a>
+        <a class="doc-link" href="../Adaptive-Card-HITL-POC.md">📄 Adaptive-Card-HITL-POC.md</a>
+        <a class="doc-link" href="../Provisioning-MCP-App-Communication-Architecture.md">📄 Provisioning-MCP-App-Communication-Architecture.md</a>
+        <a class="doc-link" href="../Provisioning-Agent-Execution-Architecture.md">📄 Provisioning-Agent-Execution-Architecture.md</a>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
