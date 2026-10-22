@@ -179,6 +179,33 @@
   }
 
   // =========================================================================
+  // Thinking Indicator Animation Helpers
+  // =========================================================================
+  function showThinkingBubble(threadEl, botName = 'Agent') {
+    const bubble = document.createElement('div');
+    bubble.className = 'chat-bubble bubble-agent bubble-thinking';
+    bubble.innerHTML = `
+      <div class="thinking-content">
+        <span class="thinking-label">${botName} is thinking</span>
+        <span class="thinking-dots">
+          <span class="thinking-dot"></span>
+          <span class="thinking-dot"></span>
+          <span class="thinking-dot"></span>
+        </span>
+      </div>
+    `;
+    threadEl.appendChild(bubble);
+    threadEl.scrollTop = threadEl.scrollHeight;
+    return bubble;
+  }
+
+  function removeThinkingBubble(bubbleEl) {
+    if (bubbleEl && bubbleEl.parentNode) {
+      bubbleEl.parentNode.removeChild(bubbleEl);
+    }
+  }
+
+  // =========================================================================
   // Unified HITL Chat Engine (Gemini 3.5 Flash)
   // =========================================================================
   async function handleHitlUserMessage(text) {
@@ -186,6 +213,8 @@
 
     if (!state.hitlHistory) state.hitlHistory = [];
     state.hitlHistory.push({ role: 'user', text });
+
+    const thinkingEl = showThinkingBubble(hitlChatThread, 'Governed Copilot');
 
     try {
       const resp = await fetch(`${MCP_BASE_URL}/api/chat/hitl-mode`, {
@@ -197,6 +226,7 @@
         })
       });
       const data = await resp.json();
+      removeThinkingBubble(thinkingEl);
 
       state.hitlHistory.push({ role: 'model', text: data.text });
       appendHitlBubble('agent', data.text);
@@ -207,6 +237,7 @@
         appendHitlSystemEvent('📋 [Copilot Action] Scope Selection Adaptive Card rendered inline.');
       }
     } catch {
+      removeThinkingBubble(thinkingEl);
       appendHitlBubble('agent', 'Error communicating with Governed Copilot service.');
     }
   }
@@ -245,6 +276,8 @@
     if (!state.promptHistory) state.promptHistory = [];
     state.promptHistory.push({ role: 'user', text });
 
+    const thinkingEl = showThinkingBubble(promptThread, 'Traditional LLM Bot');
+
     try {
       const resp = await fetch(`${MCP_BASE_URL}/api/chat/prompt-mode`, {
         method: 'POST',
@@ -255,10 +288,12 @@
         })
       });
       const data = await resp.json();
+      removeThinkingBubble(thinkingEl);
 
       state.promptHistory.push({ role: 'model', text: data.text });
       appendPromptBubble('agent', data.text, data.frictionPoint);
     } catch {
+      removeThinkingBubble(thinkingEl);
       appendPromptBubble('agent', 'Connection error connecting to MCP Host for prompt chat.');
     }
   }
@@ -307,11 +342,16 @@
 
     if (triggerValidationFailure) {
       appendHitlBubble('user', 'Validate configuration targeting Fiscal Year 2024');
-      appendHitlBubble('agent', 'Executing dry-run validation against PostgreSQL rules engine with `fiscalYear: 2024`...');
-      await simulateFailScenario();
+      const thinkingEl = showThinkingBubble(hitlChatThread, 'Domain Validator');
+      try {
+        await simulateFailScenario();
+        removeThinkingBubble(thinkingEl);
+      } catch {
+        removeThinkingBubble(thinkingEl);
+      }
     } else {
       appendHitlBubble('user', 'Provision new enterprise workspace for FY26');
-      appendHitlBubble('agent', 'I have initiated your provisioning workflow. Please configure your scope parameters and environment specifications in the interactive control card below:');
+      const thinkingEl = showThinkingBubble(hitlChatThread, 'Governed Copilot');
 
       try {
         const resp = await fetch(`${MCP_BASE_URL}/mcp`, {
@@ -323,10 +363,14 @@
           })
         });
         const data = await resp.json();
+        removeThinkingBubble(thinkingEl);
+
+        appendHitlBubble('agent', 'I have initiated your provisioning workflow. Please configure your scope parameters and environment specifications in the interactive control card below:');
         const card = data.result?.card;
         renderAdaptiveCard(card);
         lblPhase.textContent = 'Scope & Template Selection';
       } catch (err) {
+        removeThinkingBubble(thinkingEl);
         alert('Error fetching Scope Card: ' + err.message);
       }
     }
@@ -381,8 +425,8 @@
         return;
       }
 
-      // Collect form inputs from Adaptive Card action data
       const data = action.data || {};
+      const thinkingEl = showThinkingBubble(hitlChatThread, 'MCP Adapter');
 
       try {
         const res = await fetch(`${MCP_BASE_URL}/api/card-action`, {
@@ -395,6 +439,7 @@
           })
         });
         const result = await res.json();
+        removeThinkingBubble(thinkingEl);
 
         if (result.nextCard === 'planReview') {
           renderAdaptiveCard(result.payload.card);
@@ -413,6 +458,7 @@
           startProgressPolling(result.payload.requestId);
         }
       } catch (err) {
+        removeThinkingBubble(thinkingEl);
         alert('Card Action Error: ' + err.message);
       }
     };
