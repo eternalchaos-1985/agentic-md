@@ -38,32 +38,55 @@ export function getLlmConfig() {
 /**
  * Generate completion using whichever LLM API is configured in .env
  */
-async function callLlmApi(systemPrompt, userMessage) {
+async function callLlmApi(systemPrompt, userMessage, history = []) {
   const config = getLlmConfig();
 
   if (config.provider === 'google-gemini') {
     try {
-      const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${process.env.GEMINI_API_KEY}`;
+      const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash';
+      const cleanModel = model.replace(/^models\//, '');
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${cleanModel}:generateContent?key=${process.env.GEMINI_API_KEY}`;
       
-      const payload = {
-        contents: [
-          {
-            role: 'user',
-            parts: [{ text: `${systemPrompt}\n\nUser Message: ${userMessage}` }]
+      const contents = [];
+      if (Array.isArray(history) && history.length > 0) {
+        history.forEach(item => {
+          if (item.text) {
+            contents.push({
+              role: item.role === 'model' || item.role === 'agent' ? 'model' : 'user',
+              parts: [{ text: item.text }]
+            });
           }
-        ],
+        });
+      }
+
+      // Add current message if not last
+      const last = contents[contents.length - 1];
+      if (!last || last.role !== 'user' || last.parts[0].text !== userMessage) {
+        contents.push({
+          role: 'user',
+          parts: [{ text: userMessage }]
+        });
+      }
+
+      const payload = {
+        system_instruction: {
+          parts: [{ text: systemPrompt }]
+        },
+        contents,
         generationConfig: {
-          temperature: 0.2,
-          maxOutputTokens: 800
+          temperature: 0.3,
+          maxOutputTokens: 600
         }
       };
 
-      const resp = await axios.post(url, payload, { timeout: 10000 });
-      const text = resp.data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (text) return text;
+      const resp = await axios.post(url, payload, { timeout: 12000 });
+      const candidate = resp.data?.candidates?.[0];
+      const textPart = candidate?.content?.parts?.find(p => p.text);
+      if (textPart && textPart.text) {
+        return textPart.text;
+      }
     } catch (err) {
-      console.warn(`[LLM] Gemini API call error: ${err.message}. Falling back to simulation.`);
+      console.warn(`[LLM] Gemini API call error: ${err.response?.status || err.message}. Falling back to simulation.`);
     }
   }
 
@@ -72,16 +95,15 @@ async function callLlmApi(systemPrompt, userMessage) {
       const model = process.env.OPENAI_MODEL || 'gpt-4o-mini';
       const url = 'https://api.openai.com/v1/chat/completions';
 
-      const payload = {
-        model,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userMessage }
-        ],
-        temperature: 0.2
-      };
+      const messages = [{ role: 'system', content: systemPrompt }];
+      if (Array.isArray(history)) {
+        history.forEach(h => {
+          if (h.text) messages.push({ role: h.role === 'user' ? 'user' : 'assistant', content: h.text });
+        });
+      }
+      messages.push({ role: 'user', content: userMessage });
 
-      const resp = await axios.post(url, payload, {
+      const resp = await axios.post(url, { model, messages, temperature: 0.3 }, {
         headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
         timeout: 10000
       });
@@ -93,7 +115,6 @@ async function callLlmApi(systemPrompt, userMessage) {
     }
   }
 
-  // Graceful offline fallback behavior
   return null;
 }
 
@@ -106,61 +127,54 @@ export async function processPromptBasedConversation(history = [], userMessage =
 Your role in this brownbag demonstration is to show the shortcomings of free-form text prompting for complex enterprise workflows.
 Rules:
 1. Do NOT show buttons, JSON, or structured forms.
-2. Demand that the user type all 6 required parameters manually in text: Organization Code (e.g., US-EAST-01), Source Template, Target Name, Fiscal Year (must be >= 2026), Accounting Standard (GAAP or IFRS), and Confirmation ("YES").
+2. Demand that the user type all required parameters manually in text: Organization Code (e.g., US-EAST-01 or 894-GL), Source Template (PRJ-2025-BASE), Fiscal Year (must be >= 2026), Accounting Standard (GAAP or IFRS), and Confirmation ("YES").
 3. Ask 2-3 questions at a time to show multi-turn typing fatigue.
-4. If they give vague or incomplete answers, complain politely and ask them to re-type.
-5. Keep your tone formal enterprise assistant, but highlight how much typing and ambiguity is required.`;
+4. If they give fiscal year 2024 or 2025, reject it per policy VAL-PRV-204 and demand they re-type everything with 2026.
+5. If they confirm or provide valid inputs, demand explicit case-sensitive confirmation: "I AUTHORIZE PROVISIONING PRJ-FY26".
+6. Keep your tone formal enterprise assistant, but highlight how much manual typing is required.`;
 
-  const realLlmResponse = await callLlmApi(systemPrompt, userMessage);
+  const realLlmResponse = await callLlmApi(systemPrompt, userMessage, history);
   if (realLlmResponse) {
+    let friction = 'Cognitive typing fatigue: manual text interrogation.';
+    const lower = userMessage.toLowerCase();
+    if (lower.includes('2024') || lower.includes('2025')) {
+      friction = 'Validation failure forces user to manually re-type full sentence without inline editing.';
+    } else if (lower.includes('authorize') || lower.includes('confirm')) {
+      friction = 'Unstructured consent: compliance officers cannot verify text sign-off in audit.';
+    }
+
     return {
       text: realLlmResponse,
       mode: 'prompt-based',
       provider: getLlmConfig().provider,
-      estimatedTurnPenalty: 1
+      frictionPoint: friction
     };
   }
 
   // Realistic scripted multi-turn simulation for reliable brownbag presentations
   const lower = userMessage.toLowerCase();
   
-  if (lower.includes('provision') || lower.includes('fy26') || lower.includes('start') || history.length === 0) {
-    return {
-      text: `Understood. Before I can initiate workspace provisioning, I require several mandatory parameters. Please type your responses directly in chat:
-
-1. **Target Organization Unit Code** (Options: '894-GL' for US-East, '412-EM' for EMEA, or '730-AP' for APAC)?
-2. **Source Template Code** (e.g., 'PRJ-2025-BASE')?
-3. **Target Fiscal Year**?
-
-Please reply with the exact codes above so I can parse them.`,
-      mode: 'prompt-based',
-      provider: 'offline-simulator',
-      frictionPoint: 'User is forced to recall or copy-paste cryptic organization codes from memory.'
-    };
-  }
-
   if (lower.includes('2024') || lower.includes('2025')) {
     return {
-      text: `⚠️ **Parse Warning / Policy Rejection**: You provided fiscal year '${userMessage}'. 
-Per enterprise policy VAL-PRV-204, closed historical years cannot accept new workspace provisionings. 
-
-Please re-type your entire configuration with a target year of 2026 or later, and explicitly specify whether you want Standard GAAP v4 or IFRS 2025.`,
+      text: `⚠️ **Parse Warning / Policy Rejection**: You provided fiscal year '${userMessage.match(/\b202[45]\b/)?.[0] || '2024'}'.\n\nPer enterprise compliance policy **VAL-PRV-204**, closed historical years cannot accept new workspace provisionings.\n\nPlease re-type your entire configuration with a target year of 2026 or later, and explicitly specify whether you want Standard GAAP v4 or IFRS 2025.`,
       mode: 'prompt-based',
       provider: 'offline-simulator',
       frictionPoint: 'Validation failure forces user to manually re-type full sentence without inline editing.'
     };
   }
 
-  if (lower.includes('2026') || lower.includes('us-east') || lower.includes('894')) {
+  if (lower.includes('authorize') || lower.includes('i confirm') || lower.includes('yes') || lower.includes('confirm')) {
     return {
-      text: `I have parsed:
-- Org: Global Operations (US-East)
-- Fiscal Year: 2026
-- Baseline: FY25 Strategic Expansion
+      text: `Provisioning request registered for PRJ-FY26.\n\n⚠️ **Compliance Notice:**\nBecause this action was authorized via conversational text, there is no cryptographic signature, no correlation triad (\`requestId\` / \`jobId\`), and no deterministic review of entity inventories. This action cannot pass SOX-404 compliance review.`,
+      mode: 'prompt-based',
+      provider: 'offline-simulator',
+      frictionPoint: 'Compliance failure: unstructured conversational text lacks cryptographic sign-off.'
+    };
+  }
 
-**Final Confirmation Required:**
-Do you solemnly authorize provisioning 18 legal entity database partitions?
-Please type **"I AUTHORIZE PROVISIONING PRJ-FY26"** exactly as written to proceed. (Failure to match case will abort the request).`,
+  if (lower.includes('2026') || lower.includes('12-em') || lower.includes('emea') || lower.includes('us-east') || lower.includes('894') || lower.includes('gaap')) {
+    return {
+      text: `I have parsed your parameters:\n- **Organization:** EMEA Strategic Unit (Code: 412-EM)\n- **Baseline:** FY25 Strategic Expansion Template (PRJ-2025-BASE)\n- **Fiscal Year:** 2026\n- **Standard:** Standard GAAP v4\n\n**Final Confirmation Required:**\nDo you solemnly authorize provisioning 18 legal entity database partitions?\nPlease type **"I AUTHORIZE PROVISIONING PRJ-FY26"** exactly as written to proceed. (Failure to match case will abort the request).`,
       mode: 'prompt-based',
       provider: 'offline-simulator',
       frictionPoint: 'Dangerous ambiguity: free text "yes" or typos fail compliance audit sign-off.'
@@ -168,10 +182,10 @@ Please type **"I AUTHORIZE PROVISIONING PRJ-FY26"** exactly as written to procee
   }
 
   return {
-    text: `I received: "${userMessage}". However, I could not map this to our internal parameters. Please explicitly state your Organization Code, Fiscal Year, and whether you confirm execution.`,
+    text: `Understood. Before I can initiate workspace provisioning, I require several mandatory parameters. Please type your responses directly in chat:\n\n1. **Target Organization Unit Code** (Options: '894-GL' for US-East, '412-EM' for EMEA, or '730-AP' for APAC)?\n2. **Source Template Code** (e.g., 'PRJ-2025-BASE')?\n3. **Target Fiscal Year**?\n\nPlease reply with the exact codes above so I can parse them.`,
     mode: 'prompt-based',
     provider: 'offline-simulator',
-    frictionPoint: 'Hallucination / parsing mismatch on free-text inputs.'
+    frictionPoint: 'User is forced to recall or copy-paste cryptic organization codes from memory.'
   };
 }
 
@@ -182,7 +196,6 @@ Please type **"I AUTHORIZE PROVISIONING PRJ-FY26"** exactly as written to procee
 export async function processHitlConversation(userMessage = '') {
   const lower = userMessage.toLowerCase();
 
-  // If user expresses intent to provision, trigger MCP Tool call to mount Scope Card
   const triggersProvisioning = lower.includes('provision') || lower.includes('start') || lower.includes('fy26') || lower.includes('create') || lower.includes('scope');
 
   if (triggersProvisioning) {

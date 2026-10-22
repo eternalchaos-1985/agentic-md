@@ -566,7 +566,27 @@ body {
   box-shadow: var(--shadow-lg);
   border: 1px solid var(--border-strong);
   max-width: 580px;
-  width: 100%;
+  width: 100% !important;
+}
+
+.ac-columnSet {
+  display: flex !important;
+  flex-direction: row !important;
+  width: 100% !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+.ac-column {
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+}
+
+.ac-column[style*="width: 100%"],
+.ac-column[style*="flex: 1"] {
+  flex: 1 1 0% !important;
+  width: 100% !important;
 }
 
 .ac-textBlock {

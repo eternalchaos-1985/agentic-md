@@ -177,14 +177,21 @@
     // Render User Bubble
     appendPromptBubble('user', text);
 
+    if (!state.promptHistory) state.promptHistory = [];
+    state.promptHistory.push({ role: 'user', text });
+
     try {
       const resp = await fetch(`${MCP_BASE_URL}/api/chat/prompt-mode`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text })
+        body: JSON.stringify({ 
+          message: text,
+          history: state.promptHistory 
+        })
       });
       const data = await resp.json();
 
+      state.promptHistory.push({ role: 'model', text: data.text });
       appendPromptBubble('agent', data.text, data.frictionPoint);
     } catch {
       appendPromptBubble('agent', 'Connection error connecting to MCP Host for prompt chat.');
@@ -422,6 +429,7 @@
     state.correlation.requestId = 'pending_submission';
     state.promptTurns = 0;
     state.promptKeystrokes = 0;
+    state.promptHistory = [];
     state.hitlTurns = 0;
     state.hitlKeystrokes = 0;
     updateCorrelationDisplay();

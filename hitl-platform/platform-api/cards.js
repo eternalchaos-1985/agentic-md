@@ -20,23 +20,17 @@ export function createScopeCard(organizations) {
         style: "emphasis",
         bleed: true,
         items: [
-          {
-            type: "ColumnSet",
-            columns: [
-              {
-                type: "Column",
-                width: "auto",
-                items: [{ type: "TextBlock", text: "🏢", size: "Large" }]
-              },
-              {
-                type: "Column",
-                width: "stretch",
-                items: [
-                  { type: "TextBlock", text: "Enterprise Provisioning Scope", weight: "Bolder", size: "Medium" },
-                  { type: "TextBlock", text: "Human-in-the-Loop Governance · Step 1 of 3", isSubtle: true, spacing: "None" }
-                ]
-              }
-            ]
+          { 
+            type: "TextBlock", 
+            text: "🏢 Enterprise Provisioning Scope", 
+            weight: "Bolder", 
+            size: "Medium" 
+          },
+          { 
+            type: "TextBlock", 
+            text: "Human-in-the-Loop Governance · Step 1 of 3", 
+            isSubtle: true, 
+            spacing: "None" 
           }
         ]
       },
@@ -91,28 +85,17 @@ export function createPlanReviewCard(plan, options = {}) {
         style: isValidationSuccess ? "good" : "emphasis",
         bleed: true,
         items: [
-          {
-            type: "ColumnSet",
-            columns: [
-              {
-                type: "Column",
-                width: "auto",
-                items: [{ type: "TextBlock", text: isValidationSuccess ? "✅" : "📋", size: "Large" }]
-              },
-              {
-                type: "Column",
-                width: "stretch",
-                items: [
-                  { type: "TextBlock", text: "Review Project Configuration Plan", weight: "Bolder", size: "Medium" },
-                  { 
-                    type: "TextBlock", 
-                    text: isValidationSuccess ? "Pre-flight validation passed · Ready for execution" : "Audit Evidence Review · Deterministic Sign-Off Required", 
-                    isSubtle: true, 
-                    spacing: "None" 
-                  }
-                ]
-              }
-            ]
+          { 
+            type: "TextBlock", 
+            text: isValidationSuccess ? "✅ Pre-flight Validation Passed" : "📋 Review Project Configuration Plan", 
+            weight: "Bolder", 
+            size: "Medium" 
+          },
+          { 
+            type: "TextBlock", 
+            text: isValidationSuccess ? "Configuration conforms with enterprise policy · Ready for execution" : "Audit Evidence Review · Deterministic Sign-Off Required", 
+            isSubtle: true, 
+            spacing: "None" 
           }
         ]
       },
@@ -190,23 +173,18 @@ export function createValidationFailureCard(error, currentValues = {}) {
         style: "attention",
         bleed: true,
         items: [
-          {
-            type: "ColumnSet",
-            columns: [
-              {
-                type: "Column",
-                width: "auto",
-                items: [{ type: "TextBlock", text: "⚠️", size: "Large" }]
-              },
-              {
-                type: "Column",
-                width: "stretch",
-                items: [
-                  { type: "TextBlock", text: "Validation Policy Failure", weight: "Bolder", size: "Medium", color: "Attention" },
-                  { type: "TextBlock", text: `Rule Violation: ${error.code || 'VAL-PRV-204'}`, isSubtle: true, spacing: "None" }
-                ]
-              }
-            ]
+          { 
+            type: "TextBlock", 
+            text: "⚠️ Validation Policy Failure", 
+            weight: "Bolder", 
+            size: "Medium", 
+            color: "Attention" 
+          },
+          { 
+            type: "TextBlock", 
+            text: `Rule Violation: ${error.code || 'VAL-PRV-204'} (Closed Historical Period)`, 
+            isSubtle: true, 
+            spacing: "None" 
           }
         ]
       },
@@ -264,33 +242,17 @@ export function createProgressCard(job) {
         style: isFinished ? "good" : (isFailed ? "attention" : "emphasis"),
         bleed: true,
         items: [
-          {
-            type: "ColumnSet",
-            columns: [
-              {
-                type: "Column",
-                width: "auto",
-                items: [{ type: "TextBlock", text: isFinished ? "🎉" : (isFailed ? "❌" : "⚙️"), size: "Large" }]
-              },
-              {
-                type: "Column",
-                width: "stretch",
-                items: [
-                  { 
-                    type: "TextBlock", 
-                    text: isFinished ? "Provisioning Completed Successfully" : (isFailed ? "Provisioning Failed" : "Provisioning in Progress"), 
-                    weight: "Bolder", 
-                    size: "Medium" 
-                  },
-                  { 
-                    type: "TextBlock", 
-                    text: `Durable Request ID: ${job.requestId}`, 
-                    isSubtle: true, 
-                    spacing: "None" 
-                  }
-                ]
-              }
-            ]
+          { 
+            type: "TextBlock", 
+            text: isFinished ? "🎉 Provisioning Completed Successfully" : (isFailed ? "❌ Provisioning Failed" : "⚙️ Provisioning in Progress"), 
+            weight: "Bolder", 
+            size: "Medium" 
+          },
+          { 
+            type: "TextBlock", 
+            text: `Durable Request ID: ${job.requestId}`, 
+            isSubtle: true, 
+            spacing: "None" 
           }
         ]
       },
