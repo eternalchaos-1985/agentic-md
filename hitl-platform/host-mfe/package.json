@@ -1,0 +1,14 @@
+{
+  "name": "host-mfe",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Tier 1: Enterprise AI Host Micro-Frontend with Adaptive Cards HITL Engine & Prompt Comparison",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "hitl-platform-root",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Enterprise HITL Adaptive Cards & Prompt Comparison Platform Stack",
+  "private": true,
+  "scripts": {
+    "install:all": "npm --prefix platform-api install && npm --prefix mcp-app-host install && npm --prefix host-mfe install",
+    "start": "node dev-runner.js",
+    "dev": "node dev-runner.js",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down"
+  }
+}

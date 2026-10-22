@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enterprise HITL Brownbag Demo: Prompt vs Adaptive Cards</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Official Microsoft Adaptive Cards SDK (v3.0.0) -->
+  <script src="https://unpkg.com/adaptivecards@3.0.0/dist/adaptivecards.min.js"></script>
+</head>
+<body class="dark-theme">
+  <div class="app-layout">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="brand-avatar">🏛️</div>
+        <div>
+          <div class="title-row">
+            <h1>Beyond Chat: Enterprise HITL Agent Architecture</h1>
+            <span class="badge badge-postgres" id="badge-db">PostgreSQL Active</span>
+            <span class="badge badge-mcp">MCP Streamable HTTP</span>
+            <span class="badge badge-llm" id="badge-llm">LLM: Initializing...</span>
+          </div>
+          <p class="subtitle">Comparing Unstructured Prompt-Based Responses vs Governed Human-in-the-Loop Adaptive Cards</p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <!-- View Mode Switcher -->
+        <div class="view-mode-group">
+          <button class="mode-btn active" data-mode="comparison" id="btn-mode-comparison">
+            <span class="icon">⚖️</span> Side-by-Side Comparison
+          </button>
+          <button class="mode-btn" data-mode="hitl-only" id="btn-mode-hitl">
+            <span class="icon">🛡️</span> HITL Flow Only
+          </button>
+          <button class="mode-btn" data-mode="prompt-only" id="btn-mode-prompt">
+            <span class="icon">💬</span> Prompt-Only Flow
+          </button>
+        </div>
+
+        <button id="btn-toggle-inspector" class="btn btn-secondary">
+          <span class="icon">🔍</span> Protocol & Audit Inspector
+        </button>
+        <button id="btn-reset-demo" class="btn btn-ghost" title="Reset all demo state">
+          <span class="icon">🔄</span> Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- Real-Time UX Scorecard Bar -->
+    <section class="scorecard-bar" id="scorecard-bar">
+      <div class="scorecard-title">
+        <span class="metric-icon">📊</span>
+        <span>Live User-Friendliness Scorecard:</span>
+      </div>
+      <div class="scorecard-metrics">
+        <div class="metric-card prompt-metric">
+          <div class="metric-label">Prompt Mode Keystrokes</div>
+          <div class="metric-val" id="metric-prompt-keystrokes">145 chars</div>
+          <div class="metric-sub">Manual text typing required</div>
+        </div>
+        <div class="metric-card hitl-metric highlight">
+          <div class="metric-label">HITL Keystrokes</div>
+          <div class="metric-val" id="metric-hitl-keystrokes">0 chars</div>
+          <div class="metric-sub">Pure structured click controls</div>
+        </div>
+        <div class="metric-card prompt-metric">
+          <div class="metric-label">Prompt Interaction Turns</div>
+          <div class="metric-val" id="metric-prompt-turns">4–6 turns</div>
+          <div class="metric-sub">Cognitive interrogation fatigue</div>
+        </div>
+        <div class="metric-card hitl-metric highlight">
+          <div class="metric-label">HITL Interaction Turns</div>
+          <div class="metric-val" id="metric-hitl-turns">2 clicks</div>
+          <div class="metric-sub">One-click plan & authorization</div>
+        </div>
+        <div class="metric-card prompt-metric">
+          <div class="metric-label">Validation Error Recovery</div>
+          <div class="metric-val text-red">Manual Retype</div>
+          <div class="metric-sub">Restarts conversation flow</div>
+        </div>
+        <div class="metric-card hitl-metric highlight">
+          <div class="metric-label">HITL Error Recovery</div>
+          <div class="metric-val text-green">Inline Dry-Run</div>
+          <div class="metric-sub">Non-blocking VAL-PRV-204 card</div>
+        </div>
+        <div class="metric-card hitl-metric highlight">
+          <div class="metric-label">Audit Compliance</div>
+          <div class="metric-val text-green">100% Deterministic</div>
+          <div class="metric-sub">PostgreSQL Request ID Leases</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workspace -->
+    <main class="main-content" id="main-content">
+      <!-- Left Panel: Unstructured Prompt-Based Experience -->
+      <section class="panel-box prompt-panel" id="prompt-panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-badge badge-orange">Traditional Pattern</span>
+            <h3>Unstructured Prompt-Based Chat</h3>
+          </div>
+          <div class="panel-sub">Free-form LLM text interrogation (High friction, prone to ambiguity)</div>
+        </div>
+
+        <div class="chat-thread" id="prompt-chat-thread">
+          <div class="chat-bubble bubble-agent">
+            <div class="bubble-meta">Traditional LLM Bot · 10:00 AM</div>
+            <p>Hello. I am the traditional prompt-based provisioning bot. Tell me what workspace you would like to create.</p>
+          </div>
+        </div>
+
+        <!-- Prompt suggestion chips -->
+        <div class="chips-tray">
+          <span class="chips-title">Simulate User Prompts:</span>
+          <button class="chip chip-warn" data-prompt-text="Provision project for FY26">1. "Provision project for FY26"</button>
+          <button class="chip chip-warn" data-prompt-text="US-East, template PRJ-2025-BASE, fiscal year 2024">2. "US-East, template BASE, 2024" (Test Error)</button>
+          <button class="chip chip-warn" data-prompt-text="Correct fiscal year to 2026, GAAP standard">3. "Correct year to 2026"</button>
+          <button class="chip chip-warn" data-prompt-text="I AUTHORIZE PROVISIONING PRJ-FY26">4. "I AUTHORIZE PROVISIONING PRJ-FY26"</button>
+        </div>
+
+        <form class="chat-form" id="prompt-chat-form">
+          <input type="text" id="prompt-input" placeholder="Type prompt manually..." autocomplete="off">
+          <button type="submit" class="btn btn-secondary">Send</button>
+        </form>
+      </section>
+
+      <!-- Right Panel: Governed HITL Adaptive Cards Experience -->
+      <section class="panel-box hitl-panel" id="hitl-panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-badge badge-purple">Enterprise Agentic Pattern</span>
+            <h3>Governed HITL Control Surface</h3>
+          </div>
+          <div class="phase-badge" id="hitl-phase-badge">
+            <span class="dot"></span>
+            <span id="lbl-phase">Awaiting Action</span>
+          </div>
+        </div>
+
+        <!-- Card Mount Container (Microsoft Adaptive Cards SDK mounts here) -->
+        <div class="card-mount-area" id="card-mount-area">
+          <div class="standby-card" id="standby-card">
+            <div class="standby-icon">🛡️</div>
+            <h4>Adaptive Card Ready to Mount</h4>
+            <p>Click below to trigger the governed Model Context Protocol (MCP) provisioning flow.</p>
+            <div class="standby-actions">
+              <button class="btn btn-primary" id="btn-quick-provision">
+                ⚡ Launch Governed Provisioning (FY26)
+              </button>
+              <button class="btn btn-outline" id="btn-test-validation-failure">
+                💥 Test Soft-Validation Failure (VAL-PRV-204)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick actions and context chips for HITL -->
+        <div class="hitl-controls-tray">
+          <div class="chips-title">Agentic Workflow Triggers:</div>
+          <div class="chips-row">
+            <button class="chip chip-hitl" id="chip-golden-path">⚡ Provision Project for FY26</button>
+            <button class="chip chip-hitl" id="chip-fail-test">💥 Test Period Overlap (2024)</button>
+            <button class="chip chip-hitl" id="chip-policy-faq">📋 Governance Policy (SOX-404)</button>
+            <button class="chip chip-hitl" id="chip-templates-faq">📁 View Available Templates</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Protocol & Audit Inspector Drawer -->
+    <aside class="inspector-drawer" id="inspector-drawer">
+      <div class="drawer-header">
+        <div class="drawer-title">
+          <span class="icon">🔍</span>
+          <h3>Architecture, State & PostgreSQL Audit Inspector</h3>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btn-close-inspector">✕ Close</button>
+      </div>
+
+      <div class="drawer-body">
+        <!-- Correlation Triad -->
+        <div class="inspector-section">
+          <h4>Distributed Correlation Triad (Zero Secret Leakage)</h4>
+          <div class="triad-grid">
+            <div class="triad-item">
+              <span class="triad-label">jobId (Host Conversation):</span>
+              <code id="insp-job-id">job-89241</code>
+            </div>
+            <div class="triad-item">
+              <span class="triad-label">appId (MFE Surface Instance):</span>
+              <code id="insp-app-id">app-hitl-01</code>
+            </div>
+            <div class="triad-item">
+              <span class="triad-label">requestId (Durable DB Job GUID):</span>
+              <code id="insp-req-id">pending_submission</code>
+            </div>
+          </div>
+        </div>
+
+        <!-- System Architecture & Environment Details -->
+        <div class="inspector-section">
+          <h4>Active Infrastructure Status</h4>
+          <table class="inspector-table">
+            <tr>
+              <td>Tier 1 Host MFE</td>
+              <td><code>http://localhost:3000</code></td>
+              <td><span class="badge badge-green">Running</span></td>
+            </tr>
+            <tr>
+              <td>Tier 2 MCP App Host</td>
+              <td><code>http://localhost:8080</code> (A2A Discovery)</td>
+              <td><span class="badge badge-green">Connected</span></td>
+            </tr>
+            <tr>
+              <td>Tier 3 Domain API</td>
+              <td><code>http://localhost:5000</code> (PostgreSQL / Cards)</td>
+              <td><span class="badge badge-green">Healthy</span></td>
+            </tr>
+            <tr>
+              <td>LLM Engine</td>
+              <td id="insp-llm-provider">Detecting...</td>
+              <td><span class="badge badge-purple" id="insp-llm-badge">Active</span></td>
+            </tr>
+          </table>
+        </div>
+
+        <!-- Live PostgreSQL Audit Trail -->
+        <div class="inspector-section">
+          <div class="section-title-row">
+            <h4>Live PostgreSQL Audit Trail (<code>audit_logs</code> table)</h4>
+            <button class="btn btn-secondary btn-sm" id="btn-refresh-audit">🔄 Refresh DB</button>
+          </div>
+          <div class="audit-table-wrap">
+            <table class="audit-table" id="audit-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Action Verb</th>
+                  <th>Request ID</th>
+                  <th>Status</th>
+                  <th>Payload Summary</th>
+                </tr>
+              </thead>
+              <tbody id="audit-tbody">
+                <tr><td colspan="5" class="text-center">Loading audit entries...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Raw Active Adaptive Card JSON -->
+        <div class="inspector-section">
+          <h4>Active Adaptive Card JSON Payload (Spec 1.5)</h4>
+          <pre class="json-code" id="raw-card-json">// Mount a card to inspect schema JSON</pre>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

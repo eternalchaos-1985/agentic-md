@@ -10,6 +10,13 @@ This repository contains field-tested reference architectures, technical decisio
 
 ```
 agentic-md/
+├── hitl-platform/                 # Runnable 3-Tier HITL & Prompt Comparison Platform Stack
+│   ├── db/                        # PostgreSQL schema & init script
+│   ├── platform-api/              # Tier 3: Domain Platform API & Authoritative Adaptive Cards (Port 5000)
+│   ├── mcp-app-host/              # Tier 2: MCP Streamable HTTP & LLM Orchestrator (Port 8080)
+│   ├── host-mfe/                  # Tier 1: Host Chat MFE & Live Comparative Scorecard (Port 3000)
+│   ├── docker-compose.yml         # Containerized PostgreSQL & service orchestration
+│   └── BROWNBAG-DEMO-RUNBOOK.md   # Live presentation runbook comparing Prompt vs HITL
 ├── brownbags/                     # Turnkey 4-Session Brownbag Suite & Interactive Apps
 │   ├── 01-adaptive-cards-hitl/    # Topic 1: HITL Governance with Adaptive Cards (v1.5)
 │   ├── 02-one-execution-path/     # Topic 2: "One Execution Path" Legacy Connector Pattern
@@ -58,15 +65,30 @@ agentic-md/
 
 ---
 
-## 💻 Running the Interactive Apps
+## 💻 Running the Implementation Projects
+ 
+### 1. Runnable 3-Tier HITL & Prompt Comparison Platform Stack
+```powershell
+cd hitl-platform
+npm run install:all
 
-All web applications in this repository are zero-dependency client apps that run directly in modern browsers:
+# Option 1: Native Local Runner (starts ports 3000, 8080, and 5000 simultaneously)
+.\start-all.ps1
+
+# Option 2: Docker Compose (includes containerized PostgreSQL)
+docker compose up -d
+```
+Then open **`http://localhost:3000`** in your browser.
+
+### 2. Standalone Browser Brownbag Portals & Simulators
+
+All standalone browser portals in this repository run directly without dependencies:
 
 ```powershell
-# Brownbag Portal
+# Brownbag Master Portal
 Start-Process "brownbags\index.html"
 
-# Solution 1: HITL Adaptive Cards Demo
+# Solution 1: HITL Adaptive Cards Standalone Simulator
 Start-Process "brownbags\01-adaptive-cards-hitl\index.html"
 
 # Solution 2: W2A Delivery Studio

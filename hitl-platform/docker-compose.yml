@@ -1,0 +1,91 @@
+services:
+  # 1. PostgreSQL Database with Auto-Initialization
+  postgres:
+    image: postgres:16-alpine
+    container_name: hitl-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: hitl_provisioning
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d hitl_provisioning"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # 2. Tier 3: Domain Platform API
+  platform-api:
+    build:
+      context: ./platform-api
+      dockerfile_inline: |
+        FROM node:20-alpine
+        WORKDIR /app
+        COPY package.json ./
+        RUN npm install
+        COPY . .
+        EXPOSE 5000
+        CMD ["npm", "start"]
+    container_name: hitl-platform-api
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/hitl_provisioning
+      - PLATFORM_API_PORT=5000
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # 3. Tier 2: MCP App Host & LLM Adapter
+  mcp-app-host:
+    build:
+      context: ./mcp-app-host
+      dockerfile_inline: |
+        FROM node:20-alpine
+        WORKDIR /app
+        COPY package.json ./
+        RUN npm install
+        COPY . .
+        EXPOSE 8080
+        CMD ["npm", "start"]
+    container_name: hitl-mcp-app-host
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - MCP_HOST_PORT=8080
+      - PLATFORM_API_URL=http://platform-api:5000
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+    depends_on:
+      - platform-api
+
+  # 4. Tier 1: Host Micro-Frontend (Chat & Adaptive Cards Container)
+  host-mfe:
+    build:
+      context: ./host-mfe
+      dockerfile_inline: |
+        FROM node:20-alpine
+        WORKDIR /app
+        COPY package.json ./
+        RUN npm install
+        COPY . .
+        EXPOSE 3000
+        CMD ["npm", "start"]
+    container_name: hitl-host-mfe
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - HOST_MFE_PORT=3000
+    depends_on:
+      - mcp-app-host
+
+volumes:
+  postgres_data:

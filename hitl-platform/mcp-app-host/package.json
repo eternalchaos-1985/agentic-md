@@ -1,0 +1,17 @@
+{
+  "name": "mcp-app-host",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Tier 2: Model Context Protocol (MCP) Adapter & LLM Agent Orchestrator",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}
