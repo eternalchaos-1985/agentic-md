@@ -216,7 +216,7 @@ Respond concisely and authoritatively. If the user asks about entities, rules, o
 
   if (triggersProvisioning) {
     return {
-      text: realLlmResponse || `I have initialized your provisioning workflow. Rather than asking you to type cryptic organization IDs and fiscal parameters in chat, I have mounted the **governed Scope Selection Adaptive Card** above.\n\nPlease select your organizational unit and source template to continue.`,
+      text: realLlmResponse || `I have initialized your provisioning workflow. Rather than asking you to type cryptic organization IDs and fiscal parameters in chat, I have generated the **governed Scope Selection Adaptive Card** directly below:\n\nPlease select your organizational unit and source template on the card to continue.`,
       action: 'MOUNT_CARD',
       cardTool: 'get_scope_card',
       mode: 'hitl-adaptive-card',
@@ -235,7 +235,7 @@ Respond concisely and authoritatively. If the user asks about entities, rules, o
   // Graceful offline fallback
   if (lower.includes('policy') || lower.includes('faq') || lower.includes('governance') || lower.includes('204')) {
     return {
-      text: `**Enterprise Provisioning Policy Summary (SOX-404 / Rule VAL-PRV-204):**\n\n- All new workspace allocations must reference an active forward-looking fiscal year (>= 2026).\n- Provisioning actions require an explicit \`Action.Execute\` digital signature for compliance audit trails.\n- Ready to begin? Click **⚡ Launch Governed Provisioning (FY26)** above!`,
+      text: `**Enterprise Provisioning Policy Summary (SOX-404 / Rule VAL-PRV-204):**\n\n- All new workspace allocations must reference an active forward-looking fiscal year (>= 2026).\n- Provisioning actions require an explicit \`Action.Execute\` digital signature for compliance audit trails.\n- Ready to begin? Ask me to *"Provision project for FY26"* or click **⚡ "Provision project for FY26"**!`,
       mode: 'hitl-adaptive-card',
       provider: 'offline-simulator'
     };
@@ -250,7 +250,7 @@ Respond concisely and authoritatively. If the user asks about entities, rules, o
   }
 
   return {
-    text: `I am your **Enterprise Provisioning Copilot**. You can ask me questions about available templates, governance rules (like \`VAL-PRV-204\`), or use the **Adaptive Card above** to configure and authorize your workspace deterministically.`,
+    text: `I am your **Enterprise Provisioning Copilot**. You can ask me questions about available templates, governance rules (like \`VAL-PRV-204\`), or request me to initiate workspace provisioning with an interactive **Adaptive Card** in this chat.`,
     mode: 'hitl-adaptive-card',
     provider: 'offline-simulator'
   };

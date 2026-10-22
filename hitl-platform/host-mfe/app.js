@@ -27,8 +27,6 @@
 
   // DOM Elements
   const mainContent = document.getElementById('main-content');
-  const cardMountArea = document.getElementById('card-mount-area');
-  const standbyCard = document.getElementById('standby-card');
   const lblPhase = document.getElementById('lbl-phase');
   const badgeDb = document.getElementById('badge-db');
   const badgeLlm = document.getElementById('badge-llm');
@@ -62,18 +60,15 @@
   const btnModeHitl = document.getElementById('btn-mode-hitl');
   const btnModePrompt = document.getElementById('btn-mode-prompt');
 
-  // Trigger buttons
-  const btnQuickProvision = document.getElementById('btn-quick-provision');
-  const btnTestFail = document.getElementById('btn-test-validation-failure');
-
-  // HITL Chat Elements (Hybrid Conversational Flow)
+  // HITL Unified Chat Elements
   const hitlChatThread = document.getElementById('hitl-chat-thread');
   const hitlChatForm = document.getElementById('hitl-chat-form');
   const hitlChatInput = document.getElementById('hitl-chat-input');
   const chipInqTemplates = document.getElementById('chip-inquire-templates');
   const chipInqPolicy = document.getElementById('chip-inquire-policy');
   const chipInqBud = document.getElementById('chip-inquire-bud');
-  const chipInqProvision = document.getElementById('chip-inquire-provision');
+  const btnQuickProvision = document.getElementById('btn-quick-provision');
+  const btnTestFail = document.getElementById('btn-test-validation-failure');
 
   // Initialize
   async function init() {
@@ -154,23 +149,24 @@
     });
 
     // HITL Trigger Buttons
-    btnQuickProvision.addEventListener('click', () => startHitlFlow(false));
-    btnTestFail.addEventListener('click', () => startHitlFlow(true));
+    if (btnQuickProvision) btnQuickProvision.addEventListener('click', () => startHitlFlow(false));
+    if (btnTestFail) btnTestFail.addEventListener('click', () => startHitlFlow(true));
 
-    // HITL Chat Form Submit (Hybrid Conversational Flow)
-    hitlChatForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const val = hitlChatInput.value.trim();
-      if (!val) return;
-      handleHitlUserMessage(val);
-      hitlChatInput.value = '';
-    });
+    // HITL Chat Form Submit (Unified Conversational Flow)
+    if (hitlChatForm) {
+      hitlChatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = hitlChatInput.value.trim();
+        if (!val) return;
+        handleHitlUserMessage(val);
+        hitlChatInput.value = '';
+      });
+    }
 
     // HITL Suggested Context Inquiry Chips
-    chipInqTemplates.addEventListener('click', () => handleHitlUserMessage('Can you list and describe the 18 entities in the FY25 template?'));
-    chipInqPolicy.addEventListener('click', () => handleHitlUserMessage('Why is fiscal year 2024 restricted under VAL-PRV-204 and SOX-404?'));
-    chipInqBud.addEventListener('click', () => handleHitlUserMessage('What is rule BUD-04 regarding the 12% budget buffer?'));
-    chipInqProvision.addEventListener('click', () => startHitlFlow(false));
+    if (chipInqTemplates) chipInqTemplates.addEventListener('click', () => handleHitlUserMessage('Can you list and describe the 18 entities in the FY25 template?'));
+    if (chipInqPolicy) chipInqPolicy.addEventListener('click', () => handleHitlUserMessage('Why is fiscal year 2024 restricted under VAL-PRV-204 and SOX-404?'));
+    if (chipInqBud) chipInqBud.addEventListener('click', () => handleHitlUserMessage('What is rule BUD-04 regarding the 12% budget buffer?'));
   }
 
   function setMode(mode) {
@@ -183,7 +179,7 @@
   }
 
   // =========================================================================
-  // Hybrid HITL Chat Engine (Gemini 3.5 Flash)
+  // Unified HITL Chat Engine (Gemini 3.5 Flash)
   // =========================================================================
   async function handleHitlUserMessage(text) {
     appendHitlBubble('user', text);
@@ -207,8 +203,8 @@
 
       if (data.card) {
         renderAdaptiveCard(data.card);
-        lblPhase.textContent = 'Scope Selection Mounted';
-        appendHitlSystemEvent('📋 [Copilot Action] Scope Selection Adaptive Card mounted above.');
+        lblPhase.textContent = 'Scope Selection Card Rendered';
+        appendHitlSystemEvent('📋 [Copilot Action] Scope Selection Adaptive Card rendered inline.');
       }
     } catch {
       appendHitlBubble('agent', 'Error communicating with Governed Copilot service.');
@@ -285,35 +281,54 @@
   }
 
   // =========================================================================
-  // HITL Adaptive Card Flow
+  // HITL Adaptive Card Flow (Embedded Inline in Unified Chat)
   // =========================================================================
+  function getOrCreateCardMountArea() {
+    let mountEl = document.getElementById('card-mount-area');
+    if (!mountEl) {
+      const bubble = document.createElement('div');
+      bubble.className = 'chat-bubble bubble-agent bubble-card-container';
+      bubble.id = 'hitl-card-bubble';
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      bubble.innerHTML = `
+        <div class="bubble-meta">Governed Provisioning Copilot · Interactive Control Card · ${time}</div>
+        <div class="embedded-card-mount" id="card-mount-area"></div>
+      `;
+      hitlChatThread.appendChild(bubble);
+      mountEl = document.getElementById('card-mount-area');
+    }
+    return mountEl;
+  }
+
   async function startHitlFlow(triggerValidationFailure = false) {
     state.hitlTurns++;
     updateScorecard();
     lblPhase.textContent = 'Fetching Scope Card';
 
-    try {
-      // Step 1: Call MCP Streamable HTTP tool `get_scope_card`
-      const resp = await fetch(`${MCP_BASE_URL}/mcp`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          method: 'tools/call',
-          params: { name: 'get_scope_card' }
-        })
-      });
-      const data = await resp.json();
-      const card = data.result?.card;
+    if (triggerValidationFailure) {
+      appendHitlBubble('user', 'Validate configuration targeting Fiscal Year 2024');
+      appendHitlBubble('agent', 'Executing dry-run validation against PostgreSQL rules engine with `fiscalYear: 2024`...');
+      await simulateFailScenario();
+    } else {
+      appendHitlBubble('user', 'Provision new enterprise workspace for FY26');
+      appendHitlBubble('agent', 'I have initiated your provisioning workflow. Please configure your scope parameters and environment specifications in the interactive control card below:');
 
-      if (triggerValidationFailure) {
-        // If testing failure scenario, immediately execute soft-validation with 2024
-        await simulateFailScenario();
-      } else {
+      try {
+        const resp = await fetch(`${MCP_BASE_URL}/mcp`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            method: 'tools/call',
+            params: { name: 'get_scope_card' }
+          })
+        });
+        const data = await resp.json();
+        const card = data.result?.card;
         renderAdaptiveCard(card);
         lblPhase.textContent = 'Scope & Template Selection';
+      } catch (err) {
+        alert('Error fetching Scope Card: ' + err.message);
       }
-    } catch (err) {
-      alert('Error fetching Scope Card: ' + err.message);
     }
   }
 
@@ -339,30 +354,12 @@
     }
   }
 
-  async function handleHitlChipChat(prompt) {
-    try {
-      const resp = await fetch(`${MCP_BASE_URL}/api/chat/hitl-mode`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: prompt })
-      });
-      const data = await resp.json();
-      if (data.card) {
-        renderAdaptiveCard(data.card);
-        lblPhase.textContent = 'Scope Selection Mounted';
-      } else {
-        alert(data.text);
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  }
-
   function renderAdaptiveCard(cardJson) {
     state.currentCardJson = cardJson;
     rawCardJson.textContent = JSON.stringify(cardJson, null, 2);
 
-    cardMountArea.innerHTML = '';
+    const mountEl = getOrCreateCardMountArea();
+    mountEl.innerHTML = '';
 
     const adaptiveCard = new AdaptiveCards.AdaptiveCard();
     adaptiveCard.hostConfig = new AdaptiveCards.HostConfig({
@@ -402,7 +399,7 @@
         if (result.nextCard === 'planReview') {
           renderAdaptiveCard(result.payload.card);
           lblPhase.textContent = 'Plan Review & Soft-Validation';
-          appendHitlSystemEvent(`🏢 [HITL Action] Scope selected: ${data.organizationId || 'US-EAST-01'}. Target: ${data.targetName || 'PRJ-FY26-EXPANSION'}. Plan Review card mounted.`);
+          appendHitlSystemEvent(`🏢 [HITL Action] Scope selected: ${data.organizationId || 'US-EAST-01'}. Target: ${data.targetName || 'PRJ-FY26-EXPANSION'}. Plan Review card rendered inline.`);
         } else if (result.nextCard === 'validationFailure') {
           renderAdaptiveCard(result.error.card);
           lblPhase.textContent = 'Validation Failure (Inline Error)';
@@ -422,7 +419,8 @@
 
     adaptiveCard.parse(cardJson);
     const rendered = adaptiveCard.render();
-    cardMountArea.appendChild(rendered);
+    mountEl.appendChild(rendered);
+    hitlChatThread.scrollTop = hitlChatThread.scrollHeight;
   }
 
   function startProgressPolling(requestId) {
@@ -508,8 +506,6 @@
     updateCorrelationDisplay();
     updateScorecard();
 
-    cardMountArea.innerHTML = '';
-    cardMountArea.appendChild(standbyCard);
     lblPhase.textContent = 'Awaiting Action';
     rawCardJson.textContent = '// Mount a card to inspect schema JSON';
 
@@ -523,7 +519,8 @@
     hitlChatThread.innerHTML = `
       <div class="chat-bubble bubble-agent">
         <div class="bubble-meta">Governed Provisioning Copilot · Live</div>
-        <p>Welcome! I am your **Governed Provisioning Copilot**. The Adaptive Card above manages your deterministic state machine, but you can chat with me here anytime to explore templates, query policies (like <code>VAL-PRV-204</code>), or inspect entity inventories.</p>
+        <p>Welcome! I am your <strong>Enterprise Provisioning Copilot</strong>. You can chat with me naturally to discover available templates, query compliance policies (such as <code>VAL-PRV-204</code>), or initiate a new workspace allocation.</p>
+        <p style="margin-top: 8px; font-size: 0.82rem; color: #a5b4fc;">💡 <em>When you are ready to configure or provision, I will provide an interactive Adaptive Card directly inside this chat thread for deterministic validation and approval.</em></p>
       </div>
     `;
     state.hitlHistory = [];

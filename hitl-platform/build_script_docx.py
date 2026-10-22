@@ -108,13 +108,13 @@ def main():
         ("Step 2", "Left Panel -> Click Chip 1 ('Provision project for FY26') to show text interrogation."),
         ("Step 3", "Left Panel -> Click Chip 2 (Test Error: Year 2024) to show full-prompt retyping pain."),
         ("Step 4", "Left Panel -> Click Chip 3 & 4 to show fragile text confirmation ('I AUTHORIZE...')."),
-        ("Step 5", "Right Panel -> Ask Gemini in Chat: 'List the 18 entities in FY25 template'."),
-        ("Step 6", "Right Panel -> Ask Gemini in Chat: 'Why is fiscal year 2024 restricted?'."),
-        ("Step 7", "Right Panel -> Click '⚡ Launch Governed Provisioning (FY26)' to mount Scope Card."),
-        ("Step 8", "Right Panel -> Scope Card: Select Organization & Template -> Click 'Next: Review Plan'."),
-        ("Step 9", "Right Panel -> Plan Card: Input Year 2024 -> Soft-Validation Error Banner (VAL-PRV-204)."),
-        ("Step 10", "Right Panel -> Correct to 2026 -> Green Validation Banner -> Click 'Authorize & Execute'."),
-        ("Step 11", "Right Panel -> REST Polling advances (12% -> 100%) -> Download Audit Package (.json)."),
+        ("Step 5", "Right Panel -> Regular Chat: Click 'What templates & entities are available?' (Gemini answers in feed)."),
+        ("Step 6", "Right Panel -> Regular Chat: Click 'Why is fiscal year 2024 restricted?' (Gemini explains policy)."),
+        ("Step 7", "Right Panel -> Click '⚡ Provision project for FY26' -> Scope Card mounts directly inline in chat!"),
+        ("Step 8", "Right Panel -> Inline Card: Select Organization & Template -> Click 'Next: Review Plan' (transitions inline)."),
+        ("Step 9", "Right Panel -> Test Rule VAL-PRV-204 (Soft-Validation Error banner inside card) & ask Gemini in chat below."),
+        ("Step 10", "Right Panel -> Inline Card: Correct to 2026 -> Green Validation Banner -> Click 'Authorize & Execute'."),
+        ("Step 11", "Right Panel -> Inline Card: REST Polling advances (12% -> 100%) -> Download Audit Package (.json)."),
         ("Step 12", "Top Right -> Open '🔍 Protocol & Audit Inspector' to show Triad & PostgreSQL records.")
     ]
     
@@ -179,39 +179,44 @@ def main():
     )
 
     # ACT III
-    doc.add_heading("🎬 Act III: The Governed Hybrid HITL Flow (Chat + Cards) (0:11 – 0:24)", level=1)
-    add_ui_box(doc, "Direct attention to the Right Column ('Governed HITL Control Surface'). Point out the two sections: Upper Adaptive Card Area and Lower Copilot Chat Area powered by live Gemini 3.5 Flash.")
+    doc.add_heading("🎬 Act III: Governed Conversational Copilot with Inline HITL Cards (0:11 – 0:24)", level=1)
+    add_ui_box(doc, "Direct attention to the Right Column ('Governed Conversational Copilot (Hybrid HITL)'). Point out that this is a regular unified chat window with discovery chips and message stream.")
     add_callout(doc,
-        '"Now let’s look at the Human-in-the-Loop pattern. A common misconception is that HITL means replacing chat with rigid forms. It doesn\'t! We strongly advocate for a Hybrid Interaction Surface:\n'
-        'Chat is for discovery, inquiry, and lists; structured Adaptive Cards are for deterministic execution and sign-off.\n\n'
-        'Watch this: while planning my project, I don\'t need to leave the conversation to read external documentation. I can ask questions directly in the chat below."'
+        '"Now let’s look at the modern Human-in-the-Loop pattern. A common misconception is that HITL means replacing chat with rigid forms. It doesn\'t!\n'
+        'Notice the right side: It is a regular, unified chat window! Discovery and conversational exploration remain first-class citizens in the exact same chat flow.\n\n'
+        'Watch this: while planning my project, I don\'t need to jump to a Wiki or read static documents. I ask questions directly in the chat."'
     )
-    add_ui_box(doc, "In the lower HITL chat, click inquiry chip: '📋 List 18 entities in FY25 template'.")
+    add_ui_box(doc, "In the right chat, click discovery chip: '📋 \"What templates & entities are available?\"'.")
     add_callout(doc,
-        '"I ask: \'List the 18 entities in the FY25 template\'. Gemini 3.5 Flash immediately queries our domain knowledge base and returns the itemized breakdown: 8 Regional Operating Units, 4 Tax Subsidiaries, 4 Shared Services Hubs, and 2 Consolidation Elimination Ledgers.\n'
-        'Now let\'s click \'Why is fiscal year 2024 restricted?\'. Gemini explains rule VAL-PRV-204 and SOX-404 financial compliance.\n'
-        'The user gets full conversational flexibility to understand the domain. But when it comes time to execute, we transition to the structured card!"'
+        '"I ask: \'What templates & entities are available?\'. Gemini 3.5 Flash immediately queries our domain knowledge base and returns the itemized breakdown right in the chat feed: 8 Regional Operating Units, 4 Tax Subsidiaries, 4 Shared Services Hubs, and 2 Consolidation Elimination Ledgers.\n'
+        'Now let\'s click \'Why is fiscal year 2024 restricted?\'. Gemini explains rule VAL-PRV-204 and SOX-404 financial compliance in natural language.\n'
+        'The user gets full conversational flexibility to explore and understand the domain. But when it comes time to execute, we don\'t ask them to type 18 fields. We transition to an interactive card!"'
     )
-    add_ui_box(doc, "Click '⚡ Launch Governed Provisioning (FY26)'. Show Scope Card mounted above and system event logged in chat.")
+    add_ui_box(doc, "Click '⚡ \"Provision project for FY26\" (Mount Card)'. Show Scope Card rendered directly inline inside a chat bubble in the stream.")
+    add_callout(doc,
+        '"Watch what happens: Instead of bombarding the user with 5 sequential text questions like the prompt bot, the Copilot invokes an MCP Streamable HTTP tool called get_scope_card, and embeds an interactive Microsoft Adaptive Card directly inside this chat thread!\n'
+        'The card sits right in the chat message bubble! The user doesn\'t leave the conversation. Discovery and execution share the exact same timeline."'
+    )
     add_tech_box(doc,
-        '"Why host-rendered Adaptive Cards (v1.5) over IFrames?\n'
-        '1. Zero Bundle Bloat: Pure declarative JSON schemas—no megabytes of React/Angular web bundles over the wire.\n'
-        '2. Native Host Theme & Accessibility: Compiles into native elements inheriting host CSS dark mode and WCAG screen-reader accessibility.\n'
+        '"Why host-rendered Adaptive Cards (v1.5) inside chat?\n'
+        '1. Zero Bundle Bloat: Pure declarative JSON schemas (~2 KB)—no megabytes of React/Angular web bundles over the wire.\n'
+        '2. Native Host Theme & Accessibility: Compiles into native elements inheriting host CSS dark mode and WCAG screen-reader accessibility out of the box.\n'
         '3. Ambient Security: Runs within the host\'s ambient security context—no postMessage attack vectors or iframe credential proxying."'
     )
-    add_ui_box(doc, "On Scope Card: Select Global Operations (US-East) -> Click 'Next: Review Plan & Constraints →'. Card advances to Plan Review.")
+    add_ui_box(doc, "Inside inline card: Select Global Operations (US-East) -> Click 'Next: Review Plan & Constraints →'. Card advances inline to Plan Review.")
     add_callout(doc,
-        '"Notice: Dropdowns populated directly from PostgreSQL. Keystrokes required: Zero. Clicking Next emits a strongly typed Action.Execute payload, and the chat thread below records the state transition in real-time."'
+        '"Notice: Dropdowns populated directly from PostgreSQL. Keystrokes required: Zero. Clicking Next emits a strongly typed Action.Execute payload, updating the card in-place inside the message bubble while recording the state transition in the conversation thread."'
     )
-    add_ui_box(doc, "On Plan Review Card: Change Fiscal Year to 2024 -> Click 'Soft-Validate Inputs'. Yellow VAL-PRV-204 error banner appears.")
+    add_ui_box(doc, "Click '💥 Test Rule VAL-PRV-204'. Yellow error banner appears inside card. Type 'Explain rule VAL-PRV-204' into chat input below.")
     add_callout(doc,
         '"This is our key teaching moment: Fail fast without breaking conversational flow.\n'
         'The Domain API executed a dry-run soft validation using the identical rule engine that runs during execution. It returned an HTTP 422 with a structured validationFailure card. Zero database rows were written. And the user has inline input fields right where the error occurred!\n'
-        'Let\'s fix it: I type 2026 and click Re-Validate & Return to Plan. The card turns green: Pre-flight Validation Passed."'
+        'And look below the card: I can continue chatting in the exact same thread to ask Gemini why 2024 is closed, without losing my card state or navigation place!\n'
+        'Let\'s fix it: I type 2026 and click Re-Validate. The card turns green: Pre-flight Validation Passed."'
     )
-    add_ui_box(doc, "Click '🛡️ Authorize & Execute Provisioning'. Card transitions to Progress (12% -> 42% -> 78% -> 100%).")
+    add_ui_box(doc, "Inside green card, click '🛡️ Authorize & Execute Provisioning'. Card transitions to Progress (12% -> 42% -> 78% -> 100%).")
     add_callout(doc,
-        '"Now that the plan is validated, I click Authorize & Execute Provisioning. Unlike clicking \'Yes\' in chat, this button click emits a cryptographically verifiable Action.Execute payload with an Idempotency-Key header. The Domain API issues a unique tracking requestId and begins asynchronous provisioning."'
+        '"Now that the plan is validated, I click Authorize & Execute Provisioning. Unlike clicking \'Yes\' in chat, this button click emits a cryptographically verifiable Action.Execute payload with an Idempotency-Key header. The Domain API creates a durable SystemJob in PostgreSQL, issues a unique tracking requestId, and begins asynchronous provisioning."'
     )
     add_tech_box(doc,
         '"Why REST Polling over WebSockets?\n'

@@ -110,104 +110,106 @@
 
 ---
 
-## 🎬 ACT III: The Governed Hybrid HITL Flow (Chat + Cards) (0:11 – 0:24)
+## 🎬 ACT III: Governed Conversational Copilot with Inline HITL Cards (0:11 – 0:24)
 
 ### 🖥️ UI Action
-* Direct the audience’s attention to the **Right Column** (`Governed HITL Control Surface`).
-* Point out the two integrated tiers:
-  - **Upper Section:** The mounted Adaptive Card execution surface.
-  - **Lower Section:** The interactive Copilot Chat thread powered by live **Gemini 3.5 Flash**.
+* Direct the audience’s attention to the **Right Column** (`Governed Conversational Copilot (Hybrid HITL)`).
+* Point out that the right side is a **regular, unified chat window**:
+  - A single continuous conversation thread.
+  - Contextual discovery chips.
+  - A standard conversational input field at the bottom.
 
 ### 🗣️ Presenter Script
-> *"Now let’s look at the Human-in-the-Loop pattern. A common misconception is that HITL means replacing chat with rigid forms. It doesn't!  
-> We strongly advocate for a **Hybrid Interaction Surface**:  
-> **Chat for discovery, inquiry, and lists; structured Adaptive Cards for deterministic execution and sign-off.**  
+> *"Now let’s look at the modern Human-in-the-Loop pattern. A common misconception is that HITL means abandoning chat and exiling the user to a static form. It doesn't!  
 >
-> *Watch this: while I’m planning my project, I don't need to leave the conversation to read external documentation. I can ask questions directly in the chat below."*
+> *Look at the right column: **It is a regular chat window**. Discovery and conversational exploration remain first-class citizens in the exact same chat flow.
+>
+> *Watch this: while I’m planning my project, I don't need to jump to a Wiki or read static policy documents. I ask questions directly in the chat."*
 
 ---
 
-### Step 1: Conversational Discovery & Inquiry (The Chat Half)
+### Step 1: Conversational Discovery & Inquiry (In the Main Chat)
 
 ### 🖥️ UI Action
-* In the lower HITL chat, click inquiry chip: **`📋 List 18 entities in FY25 template`**.
+* In the right chat, click discovery chip: **`📋 "What templates & entities are available?"`**.
 
 ### 🗣️ Presenter Script
-> *"I ask: 'List the 18 entities in the FY25 template'.  
-> Watch how Gemini 3.5 Flash queries our domain knowledge base and immediately returns the itemized breakdown:  
+> *"I ask: 'What templates & entities are available?'.  
+> Watch how Gemini 3.5 Flash queries our domain knowledge base and immediately returns the itemized breakdown directly in our chat feed:  
 > - 8 Regional Operating Units  
 > - 4 Tax Holding Subsidiaries  
 > - 4 Shared Services Hubs  
 > - 2 Consolidation Elimination Ledgers  
 >
-> *Now let's ask why historical years are restricted."*
+> *Now let's ask about policy restrictions."*
 
 ### 🖥️ UI Action
-* Click inquiry chip: **`❓ Why is fiscal year 2024 restricted?`** (or click `⚖️ What is rule BUD-04?`).
+* Click discovery chip: **`❓ "Why is fiscal year 2024 restricted?"`** (or `⚖️ "What is rule BUD-04 (Budget buffer)?"`).
 
 ### 🗣️ Presenter Script
-> *"Gemini explains the regulatory context: Rule `VAL-PRV-204` enforces SOX-404 financial compliance because historical fiscal ledgers are sealed against new workspace creations.*
+> *"Gemini explains the regulatory context: Rule `VAL-PRV-204` enforces SOX-404 financial compliance because historical fiscal ledgers are closed and locked against new workspace creations.
 >
-> *Notice the key advantage: **The user gets full conversational flexibility to understand the domain**, but when it comes time to execute, we don't ask them to type 18 fields. We transition to the structured card!"*
+> *Notice the key advantage: **The user gets full conversational flexibility to explore and understand the domain**, all within the main chat flow. But now, it's time to actually execute."*
 
 ---
 
-### Step 2: Mounting the Scope Selection Card via MCP Tool Call
+### Step 2: Generating the Adaptive Card Directly Inline in the Chat Stream
 
 ### 🖥️ UI Action
-* Click the button: **`⚡ Launch Governed Provisioning (FY26)`** (or prompt chip `⚡ Provision Project for FY26`).
+* Click the chip: **`⚡ "Provision project for FY26" (Mount Card)`** (or type *"Provision project for FY26"* in the input box).
 
 ### 🖥️ UI Observation
-* 1. The **Scope Selection Adaptive Card** mounts cleanly in the top container.
-* 2. An automated synchronization event appears in the chat thread below:  
-  `📋 [Copilot Action] Scope Selection Adaptive Card mounted above.`
+* 1. A user chat bubble appears: `"Provision new enterprise workspace for FY26"`.
+* 2. The Copilot responds: `"I have initiated your provisioning workflow. Please configure your scope parameters and environment specifications in the interactive control card below:"`.
+* 3. **The interactive Microsoft Adaptive Card is rendered directly inline inside the chat message bubble in the stream!**
 
 ### 🗣️ Presenter Script
-> *"The moment intent to provision is triggered, our LLM doesn't ask 10 questions. It invokes an **MCP Streamable HTTP tool** called `get_scope_card`.*
+> *"Watch what happened: The moment intent to provision is triggered, our agent doesn't bombard the user with 5 sequential text questions like the prompt bot did on the left.
 >
-> *Instantly, our Host Micro-Frontend compiles and mounts a **governed Microsoft Adaptive Card** directly inside the experience."*
+> *Instead, it calls an **MCP Streamable HTTP tool** called `get_scope_card`, and our host embeds an **interactive Microsoft Adaptive Card directly inside this chat thread**!  
+>
+> *The card sits right in the chat message bubble! The user doesn't leave the conversation. Discovery and execution share the exact same timeline."*
 
-### 💡 Technical Interjection #2: Why Host-Rendered Adaptive Cards (v1.5)?
-> *"Why did we choose Adaptive Cards over embedding custom React IFrames?  
-> 1. **Zero Bundle Bloat:** The Domain API emits pure, lightweight declarative JSON schemas. No megabytes of JavaScript frameworks or bundler dependencies over the network.  
-> 2. **Native Host Styling & WCAG Accessibility:** The host container compiles the JSON into native HTML elements that inherit the host's CSS theme tokens, high-contrast dark mode, and screen-reader accessibility out of the box.  
+### 💡 Technical Interjection #2: Why Host-Rendered Adaptive Cards (v1.5) Inside Chat?
+> *"Why did we choose Adaptive Cards over embedding custom React IFrames inside chat?  
+> 1. **Zero Bundle Bloat:** The Domain API emits pure, lightweight declarative JSON schemas (~2 KB). No megabytes of JavaScript frameworks or bundler dependencies over the network.  
+> 2. **Native Host Styling & WCAG Accessibility:** The host micro-frontend compiles the JSON into native HTML elements that inherit the host's CSS theme tokens, high-contrast dark mode, and screen-reader accessibility out of the box.  
 > 3. **Ambient Security:** The card runs within the ambient security context of the host—eliminating `postMessage` attack vectors or iframe credential proxying."*
 
 ---
 
-### Step 3: Selection & Plan Review
+### Step 3: Inline Interaction & Plan Review
 
 ### 🖥️ UI Action
-* Point out the dropdowns on the card:
-  - **Target Organization Unit:** `Global Operations (US-East) — Code: 894-GL`
-  - **Source Template / Baseline:** `FY25 Strategic Expansion Template (18 Entities · Standard GAAP v4)`
-* Select `Global Operations (US-East)`.
-* Click **`Next: Review Plan & Constraints →`**.
+* Inside the inline card bubble:
+  - Point out the dropdowns:
+    - **Target Organization Unit:** `Global Operations (US-East) — Code: 894-GL`
+    - **Source Template / Baseline:** `FY25 Strategic Expansion Template (18 Entities · Standard GAAP v4)`
+  - Select `Global Operations (US-East)`.
+  - Click **`Next: Review Plan & Constraints →`**.
 
 ### 🖥️ UI Observation
-* 1. The card transitions to **`📋 Review Project Configuration Plan`**.
-* 2. The lower chat logs an event:  
-  `🏢 [HITL Action] Scope selected: Global Operations (US-East)... Plan Review card mounted.`
+* 1. The inline card transitions smoothly to **`📋 Review Project Configuration Plan`**, displaying the 18 partitions and compliance checks.
+* 2. A correlated event pill is logged into the chat stream:  
+  `🏢 [HITL Action] Scope selected: US-EAST-01. Plan Review card rendered inline.`
 
 ### 🗣️ Presenter Script
 > *"Notice the user experience difference: No typing cryptic IDs. Validated dropdowns populated directly from our PostgreSQL database. Keystrokes required: **Zero**.*
 >
-> *When I click 'Next', the card emits a strongly typed `Action.Execute` payload to our MCP adapter, which asks the Domain Platform API to generate the plan review card. Notice how the chat thread below records the state transition in real-time."*
+> *When I click 'Next', the card emits a strongly typed `Action.Execute` payload to our MCP adapter, which asks the Domain Platform API to generate the plan review card. Notice how the card updates in-place inside the message bubble, while the conversation flow records the state transition in real-time."*
 
 ---
 
-### Step 4: The Soft-Validation Teaching Moment
+### Step 4: The Soft-Validation Teaching Moment & Live Chat Interrogation
 
 ### 🖥️ UI Action
-* On the Plan Review card, change the `Target Fiscal Year` field to **`2024`**.
-* Click **`🔍 Soft-Validate Inputs`** (or click the quick-test chip `💥 Test Period Overlap (2024)`).
+* Demonstrate soft-validation error: Click chip **`💥 "Test Rule VAL-PRV-204" (Failure Card)`** (or change year to 2024 and validate).
+* Point out the inline yellow warning card: `Rule Violation: VAL-PRV-204 (Closed Historical Period)`.
+* In the chat input at the bottom, type: **`Explain rule VAL-PRV-204`** and click **`Send`**.
 
 ### 🖥️ UI Observation
-* 1. A vibrant yellow **`⚠️ Validation Policy Failure`** banner replaces the plan, displaying:  
-  `Rule Violation: VAL-PRV-204 (Closed Historical Period)`  
-  `Fiscal year '2024' conflicts with closed historical financial ledger...`
-* 2. The lower chat logs:  
-  `⚠️ [Validation Event] Rule VAL-PRV-204 triggered for year '2024'. Inline error card presented.`
+* 1. The inline card displays the non-blocking validation warning with inline corrective fields.
+* 2. Below the card in the same chat thread, the Copilot answers with regulatory depth: explaining why 2024 ledgers are closed under SOX-404.
 
 ### 🗣️ Presenter Script
 > *"This is the single most important architectural teaching moment of the session:*
@@ -216,40 +218,34 @@
 > 1. The Domain API executed a **dry-run soft validation** using the exact same rule engine that runs during execution.  
 > 2. It returned an HTTP `422 Unprocessable Entity` with a structured `validationFailure` card.  
 > 3. **Zero database rows were written.**  
-> 4. And look at the UX: The conversation did NOT abort. I don't have to re-type 6 parameters. The card gives me inline input fields with precise remediation guidance right where the error occurred.*
+> 4. Look at the UX: The conversation did NOT abort. I don't have to re-type 6 parameters. The card gives me inline input fields with precise remediation guidance right where the error occurred!  
+> 5. And look below the card: **I can continue chatting in the exact same thread** to ask Gemini why 2024 is closed, without losing my card state or navigation place!*
 >
-> *Let's fix it: I type `2026` and click **Re-Validate & Return to Plan**."*
-
-### 🖥️ UI Action
-* Change the year to **`2026`** and click **`🔄 Re-Validate & Return to Plan`**.
-* The card flips to a green banner: **`✅ Pre-flight Validation Passed`**.
+> *Let's fix it: I type 2026 and click Re-Validate. The card turns green: Pre-flight Validation Passed."*
 
 ---
 
-### Step 5: Atomic Authorization & Background REST Polling
+### Step 5: Deterministic Execution & REST Polling
 
 ### 🖥️ UI Action
-* Click **`🛡️ Authorize & Execute Provisioning`**.
+* Inside the green validated card, click **`🛡️ Authorize & Execute Provisioning`**.
 
 ### 🖥️ UI Observation
-* 1. The card transitions to **`⚙️ Provisioning in Progress`**.
-* 2. Progress advances automatically:
-  - `12%`: *Allocating PostgreSQL multi-tenant schema partitions*
-  - `42%`: *Cloning 18 legal entity balance sheets & GL ledgers*
-  - `78%`: *Configuring Entra ID security scopes & audit telemetry*
-  - `100%`: *🎉 Provisioning Completed Successfully*
-* 3. The lower chat logs:  
-  `🛡️ [HITL Action] Execution authorized! SystemJob published to queue with Request ID: req-XXXXX.`  
-  `🎉 [Provisioning Finished] All 18 legal entities active in PostgreSQL.`
+* 1. The inline card transitions to **`🛡️ Provisioning Active (Asynchronous Queue)`**.
+* 2. The progress bar advances dynamically: `12%` -> `42%` -> `78%` -> `100%`.
+* 3. A chat event pill is logged:  
+  `🛡️ [HITL Action] Execution authorized! SystemJob published to queue with Request ID: req-XXXXX.`
+* 4. When completed:
+  - Green Success Banner: `🎉 Provisioning Complete & Committed`.
+  - Button appears: `📦 Download Audit Package (.json)`.
+  - Chat pill: `🎉 [Provisioning Finished] All 18 legal entities active in PostgreSQL.`
 
 ### 🗣️ Presenter Script
-> *"Now that the plan is validated, I click 'Authorize & Execute Provisioning'.*
+> *"Now that the plan is validated, I click Authorize & Execute. Unlike typing 'Yes' in unstructured chat, this button click emits a cryptographically verifiable `Action.Execute` payload with an `Idempotency-Key` header.
 >
-> *Unlike clicking 'Yes' in chat, this button click emits a cryptographically verifiable `Action.Execute` payload with an `Idempotency-Key` header.*
+> *The Domain Platform API immediately responds with HTTP `202 Accepted`, creates a durable `SystemJob` in PostgreSQL, issues a unique tracking `requestId`, and begins asynchronous provisioning.*
 >
-> *The Domain Platform API immediately responds with HTTP `202 Accepted` and issues a unique tracking `requestId`.*
->
-> *Watch the card advance through its REST polling loop until all 18 legal entity database partitions are confirmed healthy in PostgreSQL."*
+> *Notice the live progress bar advancing through its REST polling loop until all 18 legal entity database partitions are confirmed active in PostgreSQL. When finished, our compliance audit package is ready for immediate export."*
 
 ### 💡 Technical Interjection #3: Why REST Polling over WebSockets?
 > *"Why does the agent adapter poll REST endpoints rather than holding open heavy WebSockets?  

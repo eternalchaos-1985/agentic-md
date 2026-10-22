@@ -490,43 +490,27 @@ body {
   border-color: var(--color-primary);
 }
 
-/* HITL Control Panel Specifics */
-.card-mount-area {
-  flex: 0 1 auto;
-  max-height: 48%;
-  padding: 16px;
-  overflow-y: auto;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.05), transparent 70%);
-  border-bottom: 1px solid var(--border-subtle);
+/* Unified HITL Conversational Copilot & Inline Adaptive Cards */
+.bubble-card-container {
+  max-width: 96% !important;
+  width: 96%;
+  background: var(--bg-surface-elevated) !important;
+  border: 1px solid rgba(139, 92, 246, 0.45) !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4), 0 0 16px rgba(139, 92, 246, 0.15) !important;
+  border-radius: 10px !important;
+  padding: 14px 16px !important;
+  align-self: flex-start !important;
+  transition: all 0.25s ease;
 }
 
-.hitl-chat-area {
-  flex: 1 1 52%;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  background: rgba(15, 23, 42, 0.5);
+.bubble-card-container:hover {
+  border-color: rgba(139, 92, 246, 0.7) !important;
+  box-shadow: 0 6px 28px rgba(0, 0, 0, 0.45), 0 0 20px rgba(139, 92, 246, 0.25) !important;
 }
 
-.hitl-chat-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 16px;
-  background: rgba(15, 23, 42, 0.7);
-  border-bottom: 1px solid var(--border-subtle);
-  font-size: 0.78rem;
-  font-weight: 600;
-}
-
-.chat-header-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #c7d2fe;
+.embedded-card-mount {
+  width: 100%;
+  margin-top: 10px;
 }
 
 .chat-bubble.bubble-system-event {
@@ -538,43 +522,7 @@ body {
   align-self: center;
   max-width: 95%;
   padding: 6px 12px;
-}
-
-.standby-card {
-  text-align: center;
-  max-width: 420px;
-  padding: 40px 24px;
-  background: rgba(31, 41, 55, 0.5);
-  border: 1px dashed var(--border-strong);
-  border-radius: 12px;
-}
-
-.standby-icon {
-  font-size: 2.8rem;
-  margin-bottom: 12px;
-}
-
-.standby-card h4 {
-  font-size: 1.1rem;
-  margin-bottom: 6px;
-}
-
-.standby-card p {
-  font-size: 0.82rem;
-  color: var(--text-secondary);
-  margin-bottom: 20px;
-}
-
-.standby-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.hitl-controls-tray {
-  padding: 12px 18px;
-  background: rgba(15, 23, 42, 0.6);
-  border-top: 1px solid var(--border-subtle);
+  border-radius: 6px;
 }
 
 .chips-row {
