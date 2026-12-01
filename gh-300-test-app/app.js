@@ -84,7 +84,6 @@
     domainProgressList: document.getElementById('domain-progress-list'),
     sidebarSubmitBtn: document.getElementById('sidebar-submit-btn'),
     sidebarFilterMistakes: document.getElementById('sidebar-filter-mistakes'),
-    sidebarRetakeBtn: document.getElementById('sidebar-retake-btn'),
 
     // Flashcards
     flashcardProgress: document.getElementById('flashcard-progress'),
@@ -120,18 +119,7 @@
     btnModalReviewAll: document.getElementById('btn-modal-review-all'),
     btnModalReviewMistakes: document.getElementById('btn-modal-review-mistakes'),
     btnModalExport: document.getElementById('btn-modal-export'),
-    btnModalRetake: document.getElementById('btn-modal-retake'),
-
-    // Custom In-App Reset Confirmation Modal
-    resetConfirmModal: document.getElementById('reset-confirm-modal'),
-    btnCancelReset: document.getElementById('btn-cancel-reset'),
-    btnConfirmReset: document.getElementById('btn-confirm-reset'),
-
-    // Custom In-App Submit Confirmation Modal
-    submitConfirmModal: document.getElementById('submit-confirm-modal'),
-    btnCancelSubmit: document.getElementById('btn-cancel-submit'),
-    btnConfirmSubmit: document.getElementById('btn-confirm-submit'),
-    submitConfirmMsg: document.getElementById('submit-confirm-msg')
+    btnModalRetake: document.getElementById('btn-modal-retake')
   };
 
   // ==========================================================================
@@ -463,7 +451,7 @@
           updateTimerDisplay();
         } else {
           clearInterval(state.timerInterval);
-          requestSubmitExam(true);
+          submitExam(true);
         }
       }
     }, 1000);
@@ -494,28 +482,14 @@
   // Exam Submission & Detailed Scorecard
   // ==========================================================================
 
-  function requestSubmitExam(autoSubmit = false) {
-    if (autoSubmit) {
-      finalizeSubmitExam();
-      return;
-    }
-
-    const answeredCount = Object.keys(state.userAnswers).filter(id => state.userAnswers[id] && state.userAnswers[id].length > 0).length;
-    const unanswered = state.questions.length - answeredCount;
-    if (unanswered > 0) {
-      if (elements.submitConfirmModal && elements.submitConfirmMsg) {
-        elements.submitConfirmMsg.textContent = `You have ${unanswered} unanswered question(s) out of ${state.questions.length}. Any unanswered questions will be scored as 0. Are you sure you want to finalize and view your score?`;
-        elements.submitConfirmModal.style.display = 'flex';
-        return;
+  function submitExam(autoSubmit = false) {
+    if (!autoSubmit) {
+      const answeredCount = Object.keys(state.userAnswers).filter(id => state.userAnswers[id] && state.userAnswers[id].length > 0).length;
+      const unanswered = state.questions.length - answeredCount;
+      if (unanswered > 0) {
+        const confirmSubmit = confirm(`You have ${unanswered} unanswered question(s). Are you sure you want to finalize and submit the exam?`);
+        if (!confirmSubmit) return;
       }
-    }
-
-    finalizeSubmitExam();
-  }
-
-  function finalizeSubmitExam() {
-    if (elements.submitConfirmModal) {
-      elements.submitConfirmModal.style.display = 'none';
     }
 
     state.isExamSubmitted = true;
@@ -612,8 +586,7 @@
 
     // Reveal UI updates
     elements.scoreModal.style.display = 'flex';
-    if (elements.sidebarFilterMistakes) elements.sidebarFilterMistakes.style.display = 'inline-flex';
-    if (elements.sidebarRetakeBtn) elements.sidebarRetakeBtn.style.display = 'inline-flex';
+    elements.sidebarFilterMistakes.style.display = 'inline-flex';
     renderMatrix();
     renderQuestion(state.currentIndex);
   }
@@ -783,10 +756,6 @@
         state.userAnswers = parsed.userAnswers || {};
         state.flagged = new Set(parsed.flagged || []);
         state.isExamSubmitted = !!parsed.isExamSubmitted;
-        if (state.isExamSubmitted) {
-          if (elements.sidebarFilterMistakes) elements.sidebarFilterMistakes.style.display = 'inline-flex';
-          if (elements.sidebarRetakeBtn) elements.sidebarRetakeBtn.style.display = 'inline-flex';
-        }
         if (parsed.timerSeconds && !state.isExamSubmitted) {
           state.timerSeconds = parsed.timerSeconds;
         }
@@ -796,51 +765,21 @@
     }
   }
 
-  function promptReset() {
-    // Open sleek in-app confirmation modal instead of blocked window.confirm
-    if (elements.resetConfirmModal) {
-      elements.resetConfirmModal.style.display = 'flex';
-    } else {
-      executeReset();
+  function resetSession() {
+    if (confirm("Reset current exam session? This will clear all selected answers and reset the timer.")) {
+      state.userAnswers = {};
+      state.flagged.clear();
+      state.isExamSubmitted = false;
+      state.currentIndex = 0;
+      state.timerSeconds = 90 * 60;
+      saveState();
+      renderMatrix();
+      updateDomainSummary();
+      renderQuestion(0);
+      startTimer();
+      elements.scoreModal.style.display = 'none';
+      elements.sidebarFilterMistakes.style.display = 'none';
     }
-  }
-
-  function executeReset() {
-    // Clear all state variables
-    state.userAnswers = {};
-    state.flagged.clear();
-    state.isExamSubmitted = false;
-    state.currentIndex = 0;
-    state.timerSeconds = 90 * 60;
-    state.isTimerPaused = false;
-
-    // Completely wipe persisted state from localStorage
-    try {
-      localStorage.removeItem('gh300_quiz_state');
-    } catch (e) {
-      // storage unavailable
-    }
-
-    // Stop and reset timer
-    if (state.timerInterval) clearInterval(state.timerInterval);
-    elements.timerToggleBtn.textContent = '⏸️';
-    elements.timerContainer.classList.remove('warning');
-    updateTimerDisplay();
-
-    // Cleanly return to exam mode
-    switchMode('exam');
-
-    // Re-render UI
-    renderMatrix();
-    updateDomainSummary();
-    renderQuestion(0);
-    startTimer();
-
-    // Close all open modals & hide review buttons
-    if (elements.scoreModal) elements.scoreModal.style.display = 'none';
-    if (elements.resetConfirmModal) elements.resetConfirmModal.style.display = 'none';
-    if (elements.sidebarFilterMistakes) elements.sidebarFilterMistakes.style.display = 'none';
-    if (elements.sidebarRetakeBtn) elements.sidebarRetakeBtn.style.display = 'none';
   }
 
   // ==========================================================================
@@ -905,50 +844,12 @@
     });
 
     // Submissions
-    elements.btnSubmitExam.addEventListener('click', () => requestSubmitExam(false));
-    elements.sidebarSubmitBtn.addEventListener('click', () => requestSubmitExam(false));
-
-    // Submit Confirmation Modal controls
-    if (elements.btnCancelSubmit) {
-      elements.btnCancelSubmit.addEventListener('click', () => {
-        elements.submitConfirmModal.style.display = 'none';
-      });
-    }
-
-    if (elements.btnConfirmSubmit) {
-      elements.btnConfirmSubmit.addEventListener('click', finalizeSubmitExam);
-    }
-
-    if (elements.submitConfirmModal) {
-      elements.submitConfirmModal.addEventListener('click', (e) => {
-        if (e.target === elements.submitConfirmModal) {
-          elements.submitConfirmModal.style.display = 'none';
-        }
-      });
-    }
+    elements.btnSubmitExam.addEventListener('click', () => submitExam(false));
+    elements.sidebarSubmitBtn.addEventListener('click', () => submitExam(false));
 
     // Timer controls
     elements.timerToggleBtn.addEventListener('click', toggleTimer);
-    elements.resetBtn.addEventListener('click', promptReset);
-
-    // Reset Confirmation Modal controls
-    if (elements.btnCancelReset) {
-      elements.btnCancelReset.addEventListener('click', () => {
-        elements.resetConfirmModal.style.display = 'none';
-      });
-    }
-
-    if (elements.btnConfirmReset) {
-      elements.btnConfirmReset.addEventListener('click', executeReset);
-    }
-
-    if (elements.resetConfirmModal) {
-      elements.resetConfirmModal.addEventListener('click', (e) => {
-        if (e.target === elements.resetConfirmModal) {
-          elements.resetConfirmModal.style.display = 'none';
-        }
-      });
-    }
+    elements.resetBtn.addEventListener('click', resetSession);
 
     // Theme toggle
     elements.themeToggleBtn.addEventListener('click', () => {
@@ -1012,25 +913,14 @@
       }
     });
 
-    if (elements.sidebarRetakeBtn) {
-      elements.sidebarRetakeBtn.addEventListener('click', executeReset);
-    }
-
     elements.btnModalExport.addEventListener('click', exportMarkdownReport);
     elements.btnModalRetake.addEventListener('click', () => {
       elements.scoreModal.style.display = 'none';
-      executeReset();
+      resetSession();
     });
 
     // Keyboard navigation
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        if (elements.resetConfirmModal) elements.resetConfirmModal.style.display = 'none';
-        if (elements.submitConfirmModal) elements.submitConfirmModal.style.display = 'none';
-        if (elements.scoreModal && state.isExamSubmitted) elements.scoreModal.style.display = 'none';
-        return;
-      }
-
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
 
       if (state.mode === 'flashcards') {

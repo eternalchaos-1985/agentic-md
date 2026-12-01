@@ -28,6 +28,8 @@ agentic-md/
 │   ├── 02-workflow-to-agent-delivery-framework.md
 │   └── README.md
 ├── gh-300-test-app/               # Microsoft Exam GH-300: GitHub Copilot Exam Simulator
+├── GH-300_review/                 # Expanded GH-300 Interactive Study & Practice Review Suite
+├── MCP-Apps.md                    # Deep-Dive Architecture Guide to Model Context Protocol Apps
 ├── AgentBase Client Workflow-to-Agent.md  # Definitive W2A Delivery Playbook
 ├── Adaptive-Card-HITL-POC.md      # HITL Schema Specification & Technical PoC
 ├── System-Landscape.md            # 3-Tier Enterprise Boundary Definitions

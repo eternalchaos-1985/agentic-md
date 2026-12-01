@@ -1277,66 +1277,6 @@ body {
   flex-direction: column;
 }
 
-/* Custom Reset Confirmation Modal */
-.confirm-modal-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-muted);
-  border-radius: 14px;
-  max-width: 440px;
-  width: 100%;
-  padding: 1.75rem;
-  box-shadow: var(--shadow-lg);
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  animation: fadeIn 0.2s ease;
-}
-
-.confirm-modal-header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 0.5rem;
-}
-
-.confirm-icon {
-  font-size: 2.5rem;
-}
-
-.confirm-modal-header h3 {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.confirm-modal-header p {
-  font-size: 0.88rem;
-  color: var(--text-secondary);
-  line-height: 1.5;
-}
-
-.confirm-modal-actions {
-  display: flex;
-  gap: 0.75rem;
-  justify-content: flex-end;
-}
-
-.confirm-modal-actions button {
-  flex: 1;
-  justify-content: center;
-}
-
-.danger-btn {
-  background: linear-gradient(135deg, #da3633, #f85149) !important;
-  border-color: rgba(248, 81, 73, 0.4) !important;
-}
-
-.danger-btn:hover {
-  background: linear-gradient(135deg, #f85149, #ff7b72) !important;
-  box-shadow: 0 4px 12px rgba(248, 81, 73, 0.4) !important;
-}
-
 .modal-header-banner {
   padding: 2rem 2rem 1.5rem;
   text-align: center;
